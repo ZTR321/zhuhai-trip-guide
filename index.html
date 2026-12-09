@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+  <meta name="description" content="珠海·桂山岛·长隆 4天3晚真实地图交互保姆级攻略：高德街道/卫星实景/离线等比例详图一键切换，含精确GCJ-02纠偏坐标、步距耗时与高德导航。" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <title>珠海 · 桂山岛 · 长隆 4天3晚真实地图保姆级攻略</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-main">
+        <div class="hero-title">
+          <h1>🏝️ 珠海 · 桂山岛 · 长隆 4天3晚保姆级攻略</h1>
+          <span class="pill pill-rose">🧭 真实GPS实测地图 · 15:30落地最新版</span>
+          <span class="pill pill-sky">📡 国内免VPN直连 · 离线可看</span>
+        </div>
+        <p class="hero-sub">
+          📅 2026年12月12日(周六) — 12月15日(周二) ｜ ✈️ 上海往返 ｜ 🔁 顺时针大闭环不走回头路
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-dark" id="btnPrint">🖨️ 打印 / 存PDF</button>
+      </div>
+    </header>
+
+    <!-- GEO CORRECTION NOTICE -->
+    <details class="geo-fix-banner">
+      <summary>
+        <span>🛠️ <strong>已按真实地图核验并修复 3 处旧版手绘方位偏差</strong>（点开查看，避免走反路）</span>
+        <span class="summary-arrow">详情 <i class="chev">▾</i></span>
+      </summary>
+      <div class="geo-fix-grid">
+        <div class="geo-fix-item">
+          <strong>1. 桂山岛 · 海豚湾沙滩</strong>
+          <p>旧版画在东南角，实际在<strong>东北海岸（十三湾）</strong>，已修正到真实坐落位置。</p>
+        </div>
+        <div class="geo-fix-item">
+          <strong>2. 桂山岛 · 南北（左右）方向</strong>
+          <p>出码头<strong>面向岛内（朝东）</strong>：<strong>左手=北</strong>（海鲜街/爱民路/文天祥广场/一湾沙滩/一号堤网红灯塔），<strong>右手=南</strong>（桂山舰公园悬崖栈道）。同时标出南侧山顶 57m 海事灯塔避坑点，防止认错！</p>
+        </div>
+        <div class="geo-fix-item">
+          <strong>3. 长隆海洋王国 · 真实朝向</strong>
+          <p>海洋大街在<strong>正东侧</strong>面朝正西入园，鲸鲨馆在<strong>正西顶端</strong>。进门右转朝北绕「横琴海」依然是完美逆时针、大湖始终在左手边，并已绘制 20:00 烟花秀朝西最佳视角扇形！</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- STICKY TABS -->
+    <nav class="tabs" id="mainTabs" aria-label="攻略视图切换">
+      <button type="button" class="tab-btn active" data-tab="guishan">🏝️ 桂山岛 11步详图</button>
+      <button type="button" class="tab-btn" data-tab="chimelong">🐋 长隆 14步详图</button>
+      <button type="button" class="tab-btn" data-tab="overview">🗺️ 4天总览闭环图</button>
+      <button type="button" class="tab-btn" data-tab="timeline">⏰ 4天保姆级时间轴</button>
+      <button type="button" class="tab-btn" data-tab="checklist">✅ 行前清单 <span class="badge-count" id="checkBadge">0/13</span></button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 1: GUISHAN ISLAND 11-STEP REAL MAP                  -->
+    <!-- ========================================================= -->
+    <section class="panel active" id="panel-guishan">
+      <div class="map-workspace">
+        <div class="card map-card">
+          <div class="card-head">
+            <div class="head-title-row">
+              <h2>🏝️ 桂山岛 · 11步真实交互详图</h2>
+              <span class="coord-pill" id="gs-coord-mode">GCJ-02 实测纠偏</span>
+            </div>
+
+            <!-- 底图切换 + 工具 -->
+            <div class="toolbar">
+              <div class="seg-group" role="group" aria-label="桂山岛底图切换">
+                <button type="button" class="seg-btn active" data-map="gs" data-mode="amap_road">🗺️ 高德街道</button>
+                <button type="button" class="seg-btn" data-map="gs" data-mode="amap_sat">🛰️ 卫星实景</button>
+                <button type="button" class="seg-btn" data-map="gs" data-mode="svg">🎨 离线详图</button>
+                <button type="button" class="seg-btn" data-map="gs" data-mode="osm">🌍 OSM</button>
+              </div>
+              <div class="tool-actions">
+                <button type="button" class="chip chip-action" data-locate="gs" title="获取手机GPS蓝点">📍 定位我</button>
+                <button type="button" class="chip chip-toggle active" data-poi-toggle="gs" aria-pressed="true">🏷️ 辅助地标</button>
+                <div class="zoom-group" role="group" aria-label="缩放控制">
+                  <button type="button" class="zoom-btn" data-zoom="gs:out" title="缩小">−</button>
+                  <button type="button" class="zoom-btn" data-zoom="gs:fit" title="重置全景">↺</button>
+                  <button type="button" class="zoom-btn" data-zoom="gs:in" title="放大">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 路线筛选 + 图例 -->
+            <div class="sub-toolbar">
+              <div class="filter-row" role="group" aria-label="桂山岛路线筛选">
+                <button type="button" class="chip active" data-gs-filter="all">全部11步</button>
+                <button type="button" class="chip" data-gs-filter="east"><i class="dot" style="background:#f97316"></i>东线观光车</button>
+                <button type="button" class="chip" data-gs-filter="north"><i class="dot" style="background:#10b981"></i>朝北(出码头往左)</button>
+                <button type="button" class="chip" data-gs-filter="south"><i class="dot" style="background:#f43f5e"></i>朝南(出码头往右)</button>
+              </div>
+              <div class="legend-inline">
+                <span><i class="line-swatch dashed" style="border-color:#f97316"></i>观光车</span>
+                <span><i class="line-swatch" style="background:#10b981"></i>北线步行</span>
+                <span><i class="line-swatch" style="background:#f43f5e"></i>南线步行</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-stage-wrap" id="wrap-gs">
+            <div class="tile-status-bar" id="status-gs" hidden></div>
+            <div class="leaflet-map-box" id="leaflet-gs" aria-label="桂山岛实时地图"></div>
+            <div class="svg-fallback-wrap" id="svg-wrap-gs">
+              <div class="svg-stage" id="svg-stage-gs"></div>
+            </div>
+          </div>
+
+          <div class="step-strip" id="gs-step-strip" aria-label="桂山岛步骤快选"></div>
+        </div>
+
+        <!-- Right Detail Guide Card -->
+        <aside class="card guide-card">
+          <div class="guide-panel">
+            <div class="step-header-meta">
+              <span class="step-tag" id="gs-badge"></span>
+              <span class="step-time" id="gs-time"></span>
+            </div>
+            <h3 class="guide-title" id="gs-title"></h3>
+            <div class="gps-readout" id="gs-gps"></div>
+
+            <div class="next-leg-bar" id="gs-next-leg"></div>
+
+            <div class="info-box box-walk">
+              <strong>👣 怎么走（零迷路指引）</strong>
+              <span id="gs-walk"></span>
+            </div>
+            <div class="info-box box-play">
+              <strong>✨ 玩什么 / 怎么拍</strong>
+              <span id="gs-play"></span>
+            </div>
+            <div class="info-box box-tip">
+              <strong>💡 避坑 & 贴心提醒</strong>
+              <span id="gs-tip"></span>
+            </div>
+
+            <div class="action-row">
+              <a class="btn btn-nav" id="gs-nav-btn" href="#" target="_blank" rel="noopener noreferrer">🧭 高德地图导航</a>
+              <button type="button" class="btn btn-soft" id="gs-copy-btn">📋 复制搜店词</button>
+            </div>
+
+            <div class="nav-controls">
+              <button type="button" class="btn btn-soft" id="gs-prev">◀ 上一步</button>
+              <button type="button" class="btn btn-primary" id="gs-play-btn">▶ 自动演示</button>
+              <button type="button" class="btn btn-soft" id="gs-next">下一步 ▶</button>
+            </div>
+
+            <div class="mantra-banner">
+              <strong>🧭 桂山岛防迷路口诀（已核实真实方位）：</strong><br />
+              记住唯一原点<strong>①桂山码头</strong>，出码头<strong>面向岛内（朝东）</strong>：上午东线坐观光车；下午步行先往<strong>左手边（朝北）</strong>逛爱民路→文天祥广场→一湾沙滩→一号堤网红灯塔；回码头再往<strong>右手边（朝南）</strong>走桂山舰纪念公园悬崖栈道！
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 2: CHIMELONG OCEAN KINGDOM 14-STEP REAL MAP         -->
+    <!-- ========================================================= -->
+    <section class="panel" id="panel-chimelong">
+      <div class="map-workspace">
+        <div class="card map-card">
+          <div class="card-head">
+            <div class="head-title-row">
+              <h2>🐋 长隆海洋王国 · 14步实测精准详图</h2>
+              <span class="coord-pill" id="cl-coord-mode">GCJ-02 实测纠偏</span>
+            </div>
+
+            <div class="toolbar">
+              <div class="seg-group" role="group" aria-label="长隆底图切换">
+                <button type="button" class="seg-btn active" data-map="cl" data-mode="amap_road">🗺️ 高德街道</button>
+                <button type="button" class="seg-btn" data-map="cl" data-mode="amap_sat">🛰️ 卫星实景</button>
+                <button type="button" class="seg-btn" data-map="cl" data-mode="svg">🎨 离线详图</button>
+                <button type="button" class="seg-btn" data-map="cl" data-mode="osm">🌍 OSM</button>
+              </div>
+              <div class="tool-actions">
+                <button type="button" class="chip chip-action" data-locate="cl" title="获取手机GPS蓝点">📍 定位我</button>
+                <button type="button" class="chip chip-toggle active" data-poi-toggle="cl" aria-pressed="true">🏷️ 餐厅/地标</button>
+                <div class="zoom-group" role="group" aria-label="缩放控制">
+                  <button type="button" class="zoom-btn" data-zoom="cl:out" title="缩小">−</button>
+                  <button type="button" class="zoom-btn" data-zoom="cl:fit" title="重置全景">↺</button>
+                  <button type="button" class="zoom-btn" data-zoom="cl:in" title="放大">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-toolbar">
+              <div class="legend-inline">
+                <span><i class="line-swatch dashed" style="border-color:#f43f5e"></i>逆时针一圈不回头</span>
+                <span><i class="dot" style="background:#fb7185"></i>20:00 烟花朝西视角扇形</span>
+                <span>🍽️ 含 4 处顺路餐厅标注</span>
+              </div>
+              <button type="button" class="chip chip-fw" id="btnJumpFirework">🎆 直看 20:00 烟花机位</button>
+            </div>
+          </div>
+
+          <div class="map-stage-wrap" id="wrap-cl">
+            <div class="tile-status-bar" id="status-cl" hidden></div>
+            <div class="leaflet-map-box" id="leaflet-cl" aria-label="长隆海洋王国实时地图"></div>
+            <div class="svg-fallback-wrap" id="svg-wrap-cl">
+              <div class="svg-stage" id="svg-stage-cl"></div>
+            </div>
+          </div>
+
+          <div class="step-strip" id="cl-step-strip" aria-label="长隆步骤快选"></div>
+        </div>
+
+        <aside class="card guide-card">
+          <div class="guide-panel">
+            <div class="step-header-meta">
+              <span class="step-tag" id="cl-badge"></span>
+              <span class="step-time" id="cl-time"></span>
+            </div>
+            <h3 class="guide-title" id="cl-title"></h3>
+            <div class="gps-readout" id="cl-gps"></div>
+
+            <div class="next-leg-bar" id="cl-next-leg"></div>
+
+            <div class="info-box box-walk">
+              <strong>👣 怎么走（零迷路指引）</strong>
+              <span id="cl-walk"></span>
+            </div>
+            <div class="info-box box-play">
+              <strong>✨ 玩什么 / 怎么拍</strong>
+              <span id="cl-play"></span>
+            </div>
+            <div class="info-box box-tip">
+              <strong>💡 避坑 & 贴心提醒</strong>
+              <span id="cl-tip"></span>
+            </div>
+
+            <div class="action-row">
+              <a class="btn btn-nav" id="cl-nav-btn" href="#" target="_blank" rel="noopener noreferrer">🧭 高德地图导航</a>
+              <button type="button" class="btn btn-soft" id="cl-copy-btn">📋 复制搜店词</button>
+            </div>
+
+            <div class="nav-controls">
+              <button type="button" class="btn btn-soft" id="cl-prev">◀ 上一步</button>
+              <button type="button" class="btn btn-primary" id="cl-play-btn">▶ 自动演示</button>
+              <button type="button" class="btn btn-soft" id="cl-next">下一步 ▶</button>
+            </div>
+
+            <div class="mantra-banner">
+              <strong>🧭 长隆防迷路口诀（东进西望）：</strong><br />
+              从正东<strong>①海洋大街</strong>穿过 LED 天幕，看到中心大湖<strong>横琴海</strong>立刻<strong>往右转（朝北）</strong>！全程保持<strong>大湖在左手边</strong>逆时针绕行，正西顶端是巨型鲸鲨馆，刚好傍晚绕回东岸占 20:00 烟花 C 位！
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 3: 4-DAY CLOCKWISE OVERVIEW LOOP                    -->
+    <!-- ========================================================= -->
+    <section class="panel" id="panel-overview">
+      <div class="card map-card">
+        <div class="card-head">
+          <div class="head-title-row">
+            <h2>🗺️ 珠海 4天3晚 · 顺时针真实大闭环（A → F）</h2>
+            <span class="coord-pill" id="ov-coord-mode">GCJ-02 实测纠偏</span>
+          </div>
+
+          <div class="toolbar">
+            <div class="seg-group" role="group" aria-label="总览底图切换">
+              <button type="button" class="seg-btn active" data-map="ov" data-mode="amap_road">🗺️ 高德街道</button>
+              <button type="button" class="seg-btn" data-map="ov" data-mode="amap_sat">🛰️ 卫星实景</button>
+              <button type="button" class="seg-btn" data-map="ov" data-mode="svg">🎨 离线详图</button>
+              <button type="button" class="seg-btn" data-map="ov" data-mode="osm">🌍 OSM</button>
+            </div>
+            <div class="tool-actions">
+              <button type="button" class="chip chip-action" data-locate="ov">📍 定位我</button>
+              <div class="zoom-group" role="group" aria-label="缩放控制">
+                <button type="button" class="zoom-btn" data-zoom="ov:out" title="缩小">−</button>
+                <button type="button" class="zoom-btn" data-zoom="ov:fit" title="重置全景">↺</button>
+                <button type="button" class="zoom-btn" data-zoom="ov:in" title="放大">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-stage-wrap map-stage-ov" id="wrap-ov">
+          <div class="tile-status-bar" id="status-ov" hidden></div>
+          <div class="leaflet-map-box" id="leaflet-ov" aria-label="珠海4天总览闭环地图"></div>
+          <div class="svg-fallback-wrap" id="svg-wrap-ov">
+            <div class="svg-stage" id="svg-stage-ov"></div>
+          </div>
+        </div>
+
+        <div class="step-strip" id="ov-step-strip" aria-label="6大枢纽快选"></div>
+
+        <div class="ov-detail-bar" id="ov-detail-bar">
+          <div class="ov-detail-main">
+            <div class="ov-detail-meta">
+              <span class="ov-leg-chip" id="ov-leg-chip"></span>
+              <span class="gps-inline" id="ov-gps"></span>
+            </div>
+            <div class="ov-detail-text" id="ov-detail-text"></div>
+          </div>
+          <div class="ov-detail-actions">
+            <a class="btn btn-nav" id="ov-nav-btn" href="#" target="_blank" rel="noopener noreferrer">🧭 高德导航</a>
+            <button type="button" class="btn btn-soft" id="ov-copy-btn">📋 复制地名</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="day-cards">
+        <button type="button" class="day-mini" data-goto-day="day1">
+          <span class="kicker" style="background:#ffedd5;color:#c2410c;">DAY 1 · 周六 12/12</span>
+          <h3>✈️ 15:30落地 → 夜航登岛</h3>
+          <p>轻装不托运，打车约1小时到香洲港与她碰头吃简餐，18:30夜航上桂山岛入住。</p>
+        </button>
+        <button type="button" class="day-mini" data-jump-tab="guishan" data-jump-idx="2">
+          <span class="kicker" style="background:#fee2e2;color:#b91c1c;">DAY 2 · 周日 12/13</span>
+          <h3>🌅 06:56日出 + 环岛 → 横琴</h3>
+          <p>早起观光车追东侧日出，补觉后东线环岛+北线灯塔+南线栈道，17:15直达船赴横琴镇。</p>
+        </button>
+        <button type="button" class="day-mini" data-jump-tab="chimelong" data-jump-idx="0">
+          <span class="kicker" style="background:#e0f2fe;color:#0369a1;">DAY 3 · 周一 12/14</span>
+          <h3>🐋 错峰畅玩长隆海洋王国</h3>
+          <p>工作日人少不排队！逆时针绕湖不走回头路，打卡鲸鲨馆、白鲸剧场与20:00烟花秀。</p>
+        </button>
+        <button type="button" class="day-mini" data-goto-day="day4">
+          <span class="kicker" style="background:#d1fae5;color:#047857;">DAY 4 · 周二 12/15</span>
+          <h3>🍵 自然醒早茶 → 从容飞沪</h3>
+          <p>横琴镇慢吃广式早茶，选15:00–17:00航班，乘珠机城际25分钟或打车直达机场。</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 4: 4-DAY DETAILED TIMELINE                          -->
+    <!-- ========================================================= -->
+    <section class="panel" id="panel-timeline">
+      <div class="timeline-grid">
+
+        <!-- DAY 1 -->
+        <article class="day-block" id="tl-day1">
+          <div class="day-block-head">
+            <h3>📅 Day 1｜周六 12月12日：15:30 落地衔接 → 18:30 夜航上岛</h3>
+            <span class="pill pill-rose">🏠 住：桂山岛民宿</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">15:30 – 16:00</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>✈️ 落地珠海金湾机场，丝滑出站</h4>
+                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="0">🗺️ 地图看位置</button>
+              </div>
+              <p><strong>强烈建议不托运行李</strong>（20寸登机箱+背包带上飞机），下机顺着「网约车」指示牌直奔上车点，省出 15–20 分钟宝贵缓冲。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">16:00 – 17:10</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🚕 打车直奔香洲港客运站</h4>
+                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="1">🗺️ 地图看位置</button>
+              </div>
+              <p>全程约 50.3 公里，正常车程 59 分钟，留出 10 分钟周六傍晚微堵余量。</p>
+              <div class="tl-note">🛡️ 延误兜底：万一航班大延误、17:15 还没坐上离开机场的车，别硬赶晚班船，直接改住香洲市区（周六岛上民宿务必订当天可免费取消的），周日 08:40/09:00 早船上岛。</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">17:15 – 18:05</div>
+            <div class="tl-body">
+              <h4>☕ 香洲港周边碰头 + 清淡简餐</h4>
+              <p>约她 17:15–17:20 在码头汇合，先买杯热饮、吃点清淡简餐垫肚子（别吃太饱太油，防晕船）。</p>
+              <div class="tl-note">💊 关键贴心动作：<strong>17:50 左右</strong>（开船前约 40 分钟）递一颗低嗜睡防晕船咀嚼片给她！</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">18:10 – 19:20</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>⛴️ 18:30 晚班船夜航赴桂山岛</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="0">🗺️ 地图看码头</button>
+              </div>
+              <p>提前 20 分钟刷身份证安检检票（通常提前 10–15 分钟停检）。登船尽量挑<strong>船舱中后部靠中间或靠窗</strong>，比船头稳很多。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">19:20 – 22:00</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🦞 靠岸接驳入住 + 码头海鲜晚餐</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="1">🗺️ 地图看海鲜街</button>
+              </div>
+              <p>提前加好民宿老板微信报上 19:20 到岸时间，很多民宿有免费电瓶车码头接送。放完行李在海鲜街吃顿现做海鲜，海边吹风散步，早点休息蓄力看日出。</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- DAY 2 -->
+        <article class="day-block" id="tl-day2">
+          <div class="day-block-head">
+            <h3>📅 Day 2｜周日 12月13日：06:56 追日出 + 全岛慢游 → 17:15 直达横琴</h3>
+            <span class="pill pill-sky">🏠 住：横琴镇高性价比酒店</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">06:20 – 08:30</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🌅 东侧北山高地 / 桂山水库观景台追日出</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="2">🗺️ 地图看日出点</button>
+              </div>
+              <p>当日日出约 <strong>06:56</strong>（06:30 天亮）。前一晚让民宿老板帮忙约早班观光车，直接送东侧朝东高点看海上日出。清晨山风大，套上厚防风外套！</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">08:30 – 10:00</div>
+            <div class="tl-body">
+              <h4>🥐 早餐 + 回笼觉 + 前台寄存行李</h4>
+              <p>看完日出回民宿吃早饭、补半小时觉，收拾好行李免费寄存在民宿前台，轻装逛岛。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">10:00 – 12:30</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🚌 东线观光车轻松环岛 + 午餐</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="4">🗺️ 地图看海豚湾</button>
+              </div>
+              <p>码头对面坐岛内观光车（环岛约30元/人，招手停单程约5元/人），打卡北山路蓝色环岛公路与<strong>东北海岸海豚湾沙滩（十三湾）</strong>。中午回码头附近吃海鲜或港式茶餐厅。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">13:30 – 16:30</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>📸 步行慢逛（已修正真实左右方位，先北后南零折返）</h4>
+                <div class="jump-group">
+                  <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="5">🗺️ 北线灯塔</button>
+                  <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="9">🗺️ 南线公园</button>
+                </div>
+              </div>
+              <p>
+                <strong>出码头面向岛内（朝东）先往左（朝北）：</strong>⑥爱民路通海斜坡 → ⑦文天祥广场 &amp; 半山海景咖啡馆发呆聊天 → ⑧一湾沙滩 → ⑨一号堤防波堤打卡网红桂山灯塔。<br />
+                <strong>回码头再往右（朝南）：</strong>⑩桂山舰纪念公园 &amp; 悬崖礁石木栈道。16:20 准时往北走回民宿取行李！
+              </p>
+              <div class="tl-note">⚠️ 认准防波堤上的⑨网红桂山灯塔，别走错去南侧山顶树林里的 57m 海事导航灯塔（已在地图标 ⚠️ 提醒）。</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">17:15 – 18:30</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>⛴️ 直达横琴码头 → 10分钟打车入住横琴镇</h4>
+                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="3">🗺️ 地图看横琴码头</button>
+              </div>
+              <p>16:45 吃防晕船咀嚼片，乘 17:15 直达横琴码头船班（50分钟，省去回市区绕路1小时）。下船打车 3.2 公里（10分钟）入住横琴镇中端连锁酒店，晚上吃生蚝火锅或粤菜大排档。</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- DAY 3 -->
+        <article class="day-block" id="tl-day3">
+          <div class="day-block-head">
+            <h3>📅 Day 3｜周一 12月14日：错峰畅玩长隆海洋王国 + 20:00 压轴烟花</h3>
+            <span class="pill pill-sky">🏠 续住：横琴镇酒店</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">09:45 – 11:15</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🐬 正东入园立刻右转（朝北）→ 海豚湾</h4>
+                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="1">🗺️ 地图看5D影院</button>
+              </div>
+              <p>打开「长隆旅游」小程序核对当天演出表。穿过天幕右转第一站刷 <strong>5D城堡影院</strong>（几乎免排队），接着看中华白海豚与海豚剧场。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">11:15 – 12:15</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🦜 雨林飞翔：海牛馆 + 鹦鹉过山车</h4>
+                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="3">🗺️ 地图看海牛馆</button>
+              </div>
+              <p>逛治愈的巨型海牛馆；敢玩刺激的冲鹦鹉过山车，怕晕眩直接跳过留体力。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">12:15 – 14:00</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🐋 海洋奇观（正西顶端）：鲸鲨馆 + 海底互动船 + 午餐</h4>
+                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="5">🗺️ 地图看鲸鲨馆</button>
+              </div>
+              <p>全园最高光！走弧形海底隧道、在 39.6 米巨型亚克力屏前拍剪影大片，坐海底互动船，在海底餐厅或雨林餐厅午餐休整。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">14:00 – 16:00</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>❄️ 极地探险：白鲸剧场 + 北极熊馆 + 企鹅馆</h4>
+                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="7">🗺️ 地图看白鲸剧场</button>
+              </div>
+              <p>提前 15 分钟进白鲸剧场占中后排好视野（常见场次 14:30），看完逛北极熊与企鹅馆（馆内冷气足，套外套）。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">16:00 – 18:30</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🦭 英雄岛 → 海象山海狮剧场</h4>
+                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="11">🗺️ 地图看海狮剧场</button>
+              </div>
+              <p>顺湖往回走，路过湖边可看水上飞人/花车巡游；英雄岛轻松拍照，海象山看笑点密集的海狮剧场（冬天慎玩易湿身的超级激流）。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">18:30 – 20:40</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🎆 晚餐 → 19:15 夜光巡游 → 20:00 蔚蓝奇迹烟花秀</h4>
+                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="13">🗺️ 看烟花视角扇形</button>
+              </div>
+              <p>周一完美避开 12/7–12/13 无人机停演窗口（入园再核对一次公告）。19:15 沿湖看夜光巡游，随后在横琴海东岸正朝西直对鲸鲨馆的湖岸退后 3–5 米占机位看烟花。散场慢等 10 分钟错峰打车回酒店吃宵夜。</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- DAY 4 -->
+        <article class="day-block" id="tl-day4">
+          <div class="day-block-head">
+            <h3>📅 Day 4｜周二 12月15日：睡到自然醒早茶 → 从容飞回上海</h3>
+            <span class="pill pill-mint">✈️ 建议 15:00–17:00 返程航班</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">09:30 – 12:00</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🍵 自然醒 + 横琴镇广式早茶</h4>
+                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="4">🗺️ 地图看横琴镇</button>
+              </div>
+              <p>完全不赶时间，慢悠悠退房喝顿虾饺烧麦早茶，为这趟初次见面收一个舒服松弛的尾。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">起飞前 2.5 小时</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🚕 / 🚄 前往珠海金湾机场（二选一）</h4>
+                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="5">🗺️ 地图看长隆站</button>
+              </div>
+              <p>
+                <strong>最省脑：</strong>酒店门口直接打车去机场，60.2 公里约 59 分钟，拎箱子零换乘。<br />
+                <strong>最省钱防堵：</strong>打车 5 分钟到「珠海长隆站」，乘珠机城际约 25 分钟直达「珠海机场站」（提前在 12306 查好班次）。
+              </p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 5: INTERACTIVE CHECKLIST (LOCALSTORAGE)             -->
+    <!-- ========================================================= -->
+    <section class="panel" id="panel-checklist">
+      <div class="progress-wrap">
+        <div class="progress-copy">
+          <strong>🎒 出发前核对进度</strong>
+          <span>勾选状态自动保存在本地浏览器</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="checkBar"></div></div>
+        <div class="progress-meta">
+          <strong id="checkPct">0/13 (0%)</strong>
+          <button type="button" class="btn btn-soft btn-xs" id="btnResetChecklist">重置勾选</button>
+        </div>
+      </div>
+
+      <div class="check-grid" id="checklistContainer"></div>
+    </section>
+
+    <footer class="site-footer">
+      坐标来源：OpenStreetMap 实测 WGS-84（高德底图已自动执行 GCJ-02 精确纠偏） · 船班/演出时间请以出行当日「香洲港」「长隆旅游」小程序为准 · 祝你们玩得超开心 💙
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

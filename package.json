@@ -1,0 +1,11 @@
+{
+  "name": "zhuhai-trip-guide",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "珠海·桂山岛·长隆 4天3晚真实地图交互保姆级攻略",
+  "scripts": {
+    "test": "node --test tests/geo-engine.test.mjs",
+    "check": "node --check src/core/geo-engine.js && node --check src/data/trip-data.js && node --check src/map-renderer.js && node --check src/app.js && npm test"
+  }
+}
