@@ -96,10 +96,10 @@ const CL_LABEL_OFFSET = {
   14: { dx: 16, dy: 18, anchor: 'start' },
 };
 
-// A(机场) -> B(日月贝) -> C(香洲港) -> D(桂山岛) -> E(九洲港) -> F(长隆/横琴) -> A(机场)
+// A(机场) -> B(环宇城/全季) -> C(香洲港) -> D(桂山岛) -> E(九洲港) -> F(长隆/横琴) -> A(机场)
 const OV_ARC_CONFIG = [
-  { bend: -0.15, color: '#f97316', short: '🚕 约50km · 55分' },
-  { bend: -0.1, color: '#ec4899', short: '🚕 5–8分钟' },
+  { bend: -0.15, color: '#f97316', short: '🚕 36km · 40–45分' },
+  { bend: -0.14, color: '#ec4899', short: '🚕 接她 · 20–25分' },
   { bend: -0.18, color: '#0284c7', short: '⛴️ 周日09:00新海滨' },
   { bend: 0.14, color: '#7c3aed', short: '⛴️ 周一10:20海尧JZ(45分)' },
   { bend: 0.12, color: '#10b981', short: '🚕 打车30–35分' },
@@ -1037,13 +1037,13 @@ export class TripMapController {
 
     parts.push(...labelLayer);
 
-    // 总览图右下角：香洲·九洲码头片区局部放大窗（B · C · E）
+    // 总览图右下角：香洲·九洲市区三点局部放大窗（B · C · E）
     if (this.kind === 'ov' && this.items.length >= 6) {
-      const boxX = W - 268;
-      const boxY = H - 172;
-      const boxW = 246;
-      const boxH = 150;
-      const subIndices = [2, 1, 4]; // C(香洲港北), B(日月贝中), E(九洲港南)
+      const boxW = 272;
+      const boxH = 152;
+      const boxX = W - boxW - 22;
+      const boxY = H - boxH - 20;
+      const subIndices = [1, 2, 4]; // B(环宇城/全季), C(香洲港), E(九洲港)
       const subItems = subIndices.map((i) => ({ item: this.items[i], realIdx: i }));
       const subProj = createGeoProjector(
         subItems.map(({ item }) => ({ lat: item.lat, lng: item.lng })),
@@ -1053,24 +1053,25 @@ export class TripMapController {
       );
       parts.push(`<g transform="translate(${boxX}, ${boxY})">`);
       parts.push(`<rect width="${boxW}" height="${boxH}" rx="14" fill="#ffffff" fill-opacity="0.95" stroke="#94a3b8" stroke-width="1.6"/>`);
-      parts.push(`<text x="12" y="19" font-size="10.2" font-weight="800" fill="#0f172a">🔍 香洲·九洲岸线放大（B·C·E）</text>`);
+      parts.push(`<text x="12" y="19" font-size="10.2" font-weight="800" fill="#0f172a">🔍 市区三点相对位置（B·C·E）</text>`);
       parts.push(`<line x1="0" y1="26" x2="${boxW}" y2="26" stroke="#e2e8f0" stroke-width="1"/>`);
 
-      const pC = subProj.project(this.items[2].lat, this.items[2].lng);
       const pB = subProj.project(this.items[1].lat, this.items[1].lng);
+      const pC = subProj.project(this.items[2].lat, this.items[2].lng);
       const pE = subProj.project(this.items[4].lat, this.items[4].lng);
-      parts.push(`<path d="M${pC.x - 62} ${pC.y + 24} L${pB.x - 62} ${pB.y + 24} L${pE.x - 62} ${pE.y + 24}" fill="none" stroke="#0ea5e9" stroke-width="2.4" stroke-dasharray="5 4"/>`);
+      parts.push(`<path d="M${pB.x} ${pB.y + 24} L${pC.x} ${pC.y + 24}" fill="none" stroke="#ec4899" stroke-width="2.4" stroke-dasharray="5 4"/>`);
 
-      const names = {
-        2: 'C 香洲港(周日09:00去)',
-        1: 'B 扬名/日月贝(周六暂定)',
-        4: 'E 九洲港(周一11:05回)',
+      const labelCfg = {
+        1: { text: 'B 环宇城/全季', dx: -14, dy: 3.6, anchor: 'end' },
+        2: { text: 'C 香洲港(09:00去)', dx: -14, dy: 3.6, anchor: 'end' },
+        4: { text: 'E 九洲港(11:05回)', dx: 14, dy: 3.6, anchor: 'start' },
       };
       subItems.forEach(({ item, realIdx }) => {
         const isAct = this.activeIdx === realIdx;
         const sp = subProj.project(item.lat, item.lng);
-        const cx = sp.x - 62;
+        const cx = sp.x;
         const cy = sp.y + 24;
+        const lc = labelCfg[realIdx];
         parts.push(`
           <g class="map-node${isAct ? ' is-active' : ''}" data-svg-idx="${realIdx}" transform="translate(${cx}, ${cy})">
             <g class="node-inner">
@@ -1078,7 +1079,7 @@ export class TripMapController {
               <text x="0" y="3.6" text-anchor="middle" font-size="9.6" font-weight="900" fill="#ffffff" pointer-events="none">${escapeHtml(item.code)}</text>
             </g>
           </g>
-          <text x="${cx + 16}" y="${cy + 3.6}" text-anchor="start" font-size="9.4" font-weight="800" fill="#0f172a" pointer-events="none">${escapeHtml(names[realIdx])}</text>
+          <text x="${cx + lc.dx}" y="${cy + lc.dy}" text-anchor="${lc.anchor}" font-size="9.2" font-weight="800" fill="#0f172a" pointer-events="none">${escapeHtml(lc.text)}</text>
         `);
       });
       parts.push('</g>');

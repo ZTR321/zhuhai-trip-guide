@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
-  <meta name="description" content="珠海·桂山岛·长隆 4天3晚真实地图超详保姆级攻略（v3 最终实操版）：周六日月贝暂定草案、周日09:00新海滨登岛住里苑中桂岛守17:43灯塔日落、周一06:56日出→10:20九洲港→长隆海洋王国与20:00烟花无人机秀。" />
+  <meta name="description" content="珠海·桂山岛·长隆 4天3晚真实地图超详保姆级攻略（v3.1 定稿版）：周六环宇城全季+20:15《泥面人》送她回家、周日09:00新海滨登岛住里苑中桂岛守17:43灯塔日落、周一06:56日出→10:20九洲港→长隆海洋王国与20:00烟花无人机秀。" />
   <meta name="theme-color" content="#0ea5e9" />
-  <title>珠海 · 桂山岛 · 长隆 4天3晚真实地图攻略（v3 实操详版）</title>
+  <title>珠海 · 桂山岛 · 长隆 4天3晚真实地图攻略（v3.1 定稿版）</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="./styles.css" />
@@ -18,16 +18,16 @@
       <div class="hero-main">
         <div class="hero-title">
           <h1>🏝️ 珠海 · 桂山岛 · 长隆 4天3晚保姆级攻略</h1>
+          <span class="pill pill-mint">🎬 周六已订全季 + 20:15《泥面人》</span>
           <span class="pill pill-rose">🏡 周日已订里苑·中桂岛</span>
-          <span class="pill pill-amber">⛴️ 香洲港去 · 九洲港回</span>
-          <span class="pill pill-sky">📡 高德直连 · 离线可看</span>
+          <span class="pill pill-sky">⛴️ 香洲港去 · 九洲港回</span>
         </div>
         <p class="hero-sub">
           📅 2026年12月12日(周六) — 12月15日(周二) ｜ ✈️ 上海往返（15:30 落地不赶船） ｜ 🎆 周一 20:00 长隆烟花+无人机秀
         </p>
         <div class="weather-strip" aria-label="关键日天文与天气速览">
-          <span><strong>周六 12/12</strong> 市区暂定草案（等她选随时改）</span>
-          <span><strong>周日 12/13</strong> 桂山岛 09:00 登岛 · 日落 <strong>17:43</strong> · 多云间阴/偶有零星小雨 · 风4–5级</span>
+          <span><strong>周六 12/12</strong> 全季放箱 · 环宇城 <strong>20:15《泥面人》</strong> · 22:05 送她回家</span>
+          <span><strong>周日 12/13</strong> 07:45 顺路接她 · 09:00 登桂山岛 · 日落 <strong>17:43</strong> · 东北风 4–5 级</span>
           <span><strong>周一 12/14</strong> 日出 <strong>06:56</strong> · 10:20 回九洲港 · 长隆 <strong>11:45–20:20</strong> · 多云转好</span>
         </div>
       </div>
@@ -64,7 +64,7 @@
       <button type="button" class="tab-btn" data-tab="guishan">🏝️ 桂山岛 12步详图</button>
       <button type="button" class="tab-btn" data-tab="chimelong">🐋 长隆 14步详图</button>
       <button type="button" class="tab-btn" data-tab="overview">🗺️ 4天总览闭环图</button>
-      <button type="button" class="tab-btn" data-tab="checklist">✅ 行前清单 <span class="badge-count" id="checkBadge">0/15</span></button>
+      <button type="button" class="tab-btn" data-tab="checklist">✅ 行前清单 <span class="badge-count" id="checkBadge">0/16</span></button>
     </nav>
 
     <!-- ========================================================= -->
@@ -75,41 +75,45 @@
 
         <!-- QUICK JUMP BAR FOR 4 DAYS -->
         <div class="day-anchor-bar">
-          <button type="button" class="chip chip-draft" data-goto-day="day1">Day 1 周六 · 市区草案</button>
+          <button type="button" class="chip chip-back" data-goto-day="day1">Day 1 周六 · 环宇城《泥面人》✅</button>
           <button type="button" class="chip chip-gs" data-goto-day="day2">Day 2 周日 · 桂山岛+里苑 ✅</button>
           <button type="button" class="chip chip-cl" data-goto-day="day3">Day 3 周一 · 日出+长隆烟花</button>
-          <button type="button" class="chip chip-back" data-goto-day="day4">Day 4 周二 · 早茶返沪</button>
+          <button type="button" class="chip chip-draft" data-goto-day="day4">Day 4 周二 · 早茶返沪</button>
         </div>
 
-        <!-- DAY 1: SATURDAY DRAFT -->
-        <article class="day-block day-block-draft" id="tl-day1">
+        <!-- DAY 1: SATURDAY FINALIZED -->
+        <article class="day-block day-block-confirmed" id="tl-day1">
           <div class="day-block-head">
             <div>
-              <h3>📅 Day 1｜周六 12月12日：15:30 轻松落地 → 香洲浪漫初见夜</h3>
-              <p class="day-sub">因周六桂山岛停航已顺延，下面先按 3 套高分约会方案备好<strong>暂定草案</strong>，等她说想玩什么我们随时改！</p>
+              <h3>📅 Day 1｜周六 12月12日：15:30 落地 → 全季 → 20:15《泥面人》→ 送她回家</h3>
+              <p class="day-sub">电影：<strong>CGV 影城（珠海环宇城 L3 · 2 号激光厅）20:15–22:04</strong> ｜ 散场打车 10 分钟（~4 km）送她回家，零尴尬满分收尾！</p>
             </div>
-            <span class="pill pill-amber">📝 暂定草案 · 等她拍板</span>
+            <span class="pill pill-mint">✅ 已订全季 + 20:15 影票</span>
           </div>
 
-          <!-- 3 Selectable Saturday Styles -->
-          <div class="sat-switcher" role="group" aria-label="周六暂定方案切换">
-            <button type="button" class="sat-tab active" data-sat-plan="coastal">🐚 默认主推：日月贝海滨夜</button>
-            <button type="button" class="sat-tab" data-sat-plan="rainy">☔ 下雨替换：扬名/富华里</button>
-            <button type="button" class="sat-tab" data-sat-plan="arts">🏮 文艺替换：北山大院古村</button>
+          <div class="ferry-ticket-strip">
+            <span>🎬 <strong>场次锁定：</strong>《泥面人》英语 2D · <code>20:15 → 22:04</code>（19:55 前 L3 取票）</span>
+            <span>🏨 <strong>你独住 1 晚：</strong>全季酒店（珠海香洲环宇城店），距影城起步价几分钟</span>
+          </div>
+
+          <!-- 2 Dinner Options Before Movie -->
+          <div class="sat-switcher" role="group" aria-label="周六晚饭前动线二选一">
+            <button type="button" class="sat-tab active" data-sat-plan="mall">🛍️ 饭前选 A：环宇城逛吃 + 前山河夜景</button>
+            <button type="button" class="sat-tab" data-sat-plan="beishan">🏮 饭前选 B：北山大院文艺古村（仅10分）</button>
           </div>
           <div class="sat-fit-note" id="sat-fit-note"></div>
           <div id="sat-plan-steps"></div>
 
           <div class="tl-note">
-            💡 <strong>初次见面加分小贴士：</strong>① 周六不用赶夜船，体面收拾好再碰头超从容；② 订房可优先<strong>两间相邻房 / 双床 / 套房</strong>把分寸感给足，女生安全感会拉满；③ 包里塞一把<strong>稍微宽一点的折叠伞</strong>，防傍晚零星小雨。
+            💙 <strong>周六晚加分提醒：</strong>① 看完恐怖惊悚片<strong>亲自陪她下车目送进门禁</strong>，道声晚安说“进屋给我发消息～”；② 临别顺口提醒她明早带：<strong>身份证原件、厚防风外套、2 晚换洗衣物</strong>；③ 提前约好<strong>周日 07:45–07:55 你打车加途经点顺路接她</strong>去香洲港！
           </div>
 
-          <!-- Saturday Hotel Quick Picker -->
+          <!-- Saturday Booked Cards -->
           <div class="sub-section-head">
-            <h4>🏨 周六晚推荐住宿（4 选 1 · 全在香洲，周日去香洲港超顺）</h4>
+            <h4>📍 周六核心点位一键导航（高德精准搜店）</h4>
             <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="1">🗺️ 在总览图看位置</button>
           </div>
-          <div class="hotel-grid" id="sat-hotel-grid"></div>
+          <div class="hotel-grid hotel-grid-3" id="sat-hotel-grid"></div>
         </article>
 
         <!-- DAY 2: SUNDAY GUISHAN ISLAND (CONFIRMED RIYUAN) -->
@@ -128,14 +132,14 @@
           </div>
 
           <div class="tl-item">
-            <div class="tl-time">07:45 – 08:40</div>
+            <div class="tl-time">07:20 – 08:40</div>
             <div class="tl-body">
               <div class="tl-title-row">
-                <h4>🥐 清淡早餐 → 打车 5–8 分钟到香洲港安检</h4>
+                <h4>🥐 全季退房 → 07:45 顺路接她 → 25 分钟赴香洲港安检</h4>
                 <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="2">🗺️ 看香洲港</button>
               </div>
-              <p>早饭吃清淡好消化的（包子、粥、面包），<strong>别吃太撑、少喝牛奶豆浆和油腻食物</strong>。从扬名广场/日月贝附近打车 5–8 分钟到香洲港客运站，<strong>08:35 前</strong>刷身份证完成安检检票（通常提前 10–15 分钟停检）。</p>
-              <div class="tl-note">💊 <strong>贴心动作 #1：08:20 左右</strong>（开船前 40 分钟）提前递一颗低嗜睡防晕船咀嚼片给她！刚经历停航复航，海面可能稍有余浪。</div>
+              <p>07:20 起床洗漱退房，顺手给两人买份<strong>清淡热早餐</strong>（包子、吐司、热粥，<strong>别吃太撑、少喝牛奶豆浆和油腻食物</strong>）。<strong>07:45</strong> 叫网约车<strong>添加途经点</strong>顺路去她家接她（约 4 km），再一起约 <strong>20–25 分钟</strong>直奔香洲港客运站，<strong>08:30 前</strong>刷身份证完成安检检票（通常提前 10–15 分钟停检）。</p>
+              <div class="tl-note">💊 <strong>贴心动作 #1：08:20 左右</strong>（去香洲港车上、开船前 40 分钟）提前递一颗低嗜睡防晕船咀嚼片给她！刚经历停航复航，海面可能稍有余浪。</div>
             </div>
           </div>
 
@@ -728,9 +732,9 @@
 
       <div class="day-cards">
         <button type="button" class="day-mini" data-goto-day="day1">
-          <span class="kicker" style="background:#fef3c7;color:#b45309;">DAY 1 · 周六 12/12（草案）</span>
-          <h3>🐚 15:30落地 → 日月贝夜景</h3>
-          <p>不赶夜船超从容！暂定住扬名广场/日月贝旁，含雨天与北山大院 3 套草案等她挑。</p>
+          <span class="kicker" style="background:#d1fae5;color:#047857;">DAY 1 · 周六 12/12（已定✅）</span>
+          <h3>🎬 环宇城晚餐 + 20:15《泥面人》</h3>
+          <p>全季独住放箱 → 环宇城或北山大院吃逛 → CGV 看电影 → 10分钟送她回家！</p>
         </button>
         <button type="button" class="day-mini" data-jump-tab="guishan" data-jump-idx="1">
           <span class="kicker" style="background:#fee2e2;color:#b91c1c;">DAY 2 · 周日 12/13（已订里苑）</span>
@@ -756,12 +760,12 @@
     <section class="panel" id="panel-checklist">
       <div class="progress-wrap">
         <div class="progress-copy">
-          <strong>🎒 出发前核对进度（v3 最终船班版）</strong>
+          <strong>🎒 出发前核对进度（v3.1 定稿版）</strong>
           <span>勾选状态自动保存在本地浏览器</span>
         </div>
         <div class="bar-bg"><div class="bar-fill" id="checkBar"></div></div>
         <div class="progress-meta">
-          <strong id="checkPct">0/15 (0%)</strong>
+          <strong id="checkPct">0/16 (0%)</strong>
           <button type="button" class="btn btn-soft btn-xs" id="btnResetChecklist">重置勾选</button>
         </div>
       </div>
@@ -770,7 +774,7 @@
     </section>
 
     <footer class="site-footer">
-      v3.0 实操详版（2026-12-10 更新） · 核心地标基于 OpenStreetMap WGS-84 并自动执行高德 GCJ-02 纠偏 · 船班/演出时间以出行当日「香洲港」「长隆旅游」小程序为准 · 祝你们初次见面甜甜蜜蜜 💙
+      v3.1 定稿版（2026-12-11 更新） · 核心地标基于 OpenStreetMap WGS-84 并自动执行高德 GCJ-02 纠偏 · 船班/演出时间以出行当日「香洲港」「长隆旅游」小程序为准 · 祝你们初次见面甜甜蜜蜜 💙
     </footer>
   </div>
 

@@ -1443,6 +1443,11 @@ body {
   background: linear-gradient(180deg, #fffdf7 0%, #ffffff 120px);
 }
 
+.day-block-confirmed {
+  border-color: #6ee7b7;
+  background: linear-gradient(180deg, #f4fdf9 0%, #ffffff 120px);
+}
+
 .day-sub {
   margin: 4px 0 0;
   font-size: 12.5px;
@@ -1541,6 +1546,10 @@ body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.hotel-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .hotel-card {
@@ -1868,7 +1877,8 @@ body {
   }
   .day-cards,
   .check-grid,
-  .hotel-grid {
+  .hotel-grid,
+  .hotel-grid-3 {
     grid-template-columns: 1fr;
   }
   .day-block {

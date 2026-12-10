@@ -26,7 +26,7 @@ import {
   CL_SHOW_TABLE,
   OV_HUBS,
   SAT_PLANS,
-  SAT_HOTELS,
+  SAT_BOOKED_CARDS,
   CHECKLIST_DATA,
 } from '../src/data/trip-data.js';
 
@@ -121,30 +121,35 @@ test('buildViewConeLatLngs 生成 18 顶点朝西烟花视角扇形', () => {
   assert.ok(cone[9][1] < fw.lng, '烟花视角应朝西指向鲸鲨馆');
 });
 
-test('computeChecklistStats 正确统计 15 项清单与边界输入', () => {
-  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, null), { total: 15, done: 0, pct: 0 });
+test('computeChecklistStats 正确统计 16 项清单与边界输入', () => {
+  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, null), { total: 16, done: 0, pct: 0 });
   assert.deepEqual(
-    computeChecklistStats(CHECKLIST_DATA, { v4_f1: true, v4_f2: true, v4_h1: true, unknown: true }),
-    { total: 15, done: 3, pct: 20 },
+    computeChecklistStats(CHECKLIST_DATA, { v4_f1: true, v4_f2: true, v4_h1: true, v4_h2: true, unknown: true }),
+    { total: 16, done: 4, pct: 25 },
   );
   const all = {};
   for (const g of CHECKLIST_DATA) {
     for (const it of g.items) all[it.id] = true;
   }
-  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, all), { total: 15, done: 15, pct: 100 });
+  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, all), { total: 16, done: 16, pct: 100 });
 });
 
-test('v3 真实地理方位与核心行程不变量（含里苑、九洲港与周六草案）', () => {
+test('v3.1 真实地理方位与核心行程不变量（含环宇城全季、里苑与九洲港）', () => {
   assert.equal(GS_STEPS.length, 12);
   assert.equal(CL_STEPS.length, 14);
   assert.equal(OV_HUBS.length, 6);
-  assert.equal(SAT_HOTELS.length, 4);
-  assert.deepEqual(Object.keys(SAT_PLANS), ['coastal', 'rainy', 'arts']);
+  assert.equal(SAT_BOOKED_CARDS.length, 3);
+  assert.deepEqual(Object.keys(SAT_PLANS), ['mall', 'beishan']);
   assert.ok(CL_SHOW_TABLE.length >= 6);
+
+  // 机场到环宇城比到香洲港更近
+  const airToMall = haversineMeters(OV_HUBS[0].lat, OV_HUBS[0].lng, OV_HUBS[1].lat, OV_HUBS[1].lng);
+  const airToXz = haversineMeters(OV_HUBS[0].lat, OV_HUBS[0].lng, OV_HUBS[2].lat, OV_HUBS[2].lng);
+  assert.ok(airToMall < airToXz, `机场到环宇城(${airToMall}m)应近于到香洲港(${airToXz}m)`);
 
   // 确认已订里苑使用精搜导航且已标注 isHotel
   const hotel = GS_STEPS.find((s) => s.isHotel);
-  assert.ok(hotel && hotel.name !== '' && hotel.useSearchNav === true);
+  assert.ok(hotel && hotel.useSearchNav === true);
   assert.match(hotel.title, /里苑·中桂岛/);
 
   // 确认桂山岛真实方位
@@ -162,10 +167,12 @@ test('v3 真实地理方位与核心行程不变量（含里苑、九洲港与�
   assert.match(returnStep.title, /10:20.*九洲港/);
   assert.ok(GS_EXTRA_POIS.some((p) => p.icon === '⚠️' && p.label.includes('海事灯塔')));
 
-  // 确认总览闭环使用香洲港(C)去 + 九洲港(E)回
+  // 确认总览闭环：B 环宇城/全季（西）、C 香洲港（东北）、E 九洲港（东南）
+  assert.match(OV_HUBS[1].name, /环宇城.*全季/);
   assert.match(OV_HUBS[2].name, /香洲港/);
   assert.match(OV_HUBS[4].name, /九洲港/);
-  assert.ok(OV_HUBS[2].lat > OV_HUBS[1].lat && OV_HUBS[1].lat > OV_HUBS[4].lat, '从北到南：香洲港 > 日月贝/扬名 > 九洲港');
+  assert.ok(OV_HUBS[1].lng < OV_HUBS[4].lng, '环宇城位于九洲港西侧');
+  assert.ok(OV_HUBS[2].lat > OV_HUBS[4].lat, '香洲港位于九洲港北侧');
 
   // 确认长隆东西南北真实方位
   const gate = CL_STEPS.find((s) => s.id === 1);

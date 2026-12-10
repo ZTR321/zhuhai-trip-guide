@@ -15,7 +15,7 @@ import {
   CL_SHOW_TABLE,
   OV_HUBS,
   SAT_PLANS,
-  SAT_HOTELS,
+  SAT_BOOKED_CARDS,
   CHECKLIST_DATA,
 } from './data/trip-data.js';
 import { TripMapController, BASE_MODE_META } from './map-renderer.js';
@@ -24,7 +24,7 @@ const LS_KEY_V4 = 'zhuhai_trip_checklist_2026_v4';
 
 const state = {
   tab: 'timeline',
-  satPlan: 'coastal',
+  satPlan: 'mall',
   gs: { idx: 0, filter: 'all', timer: null },
   cl: { idx: 0, timer: null },
   ov: { idx: 0 },
@@ -166,7 +166,7 @@ controllers.ov.onModeChange = (mode) => syncModeButtons('ov', mode);
 // SATURDAY DRAFT & CHIMELONG SHOW TABLE RENDERING
 // ============================================================
 function renderSatPlan(planId) {
-  const plan = SAT_PLANS[planId] || SAT_PLANS.coastal;
+  const plan = SAT_PLANS[planId] || SAT_PLANS.mall;
   state.satPlan = plan.id;
 
   document.querySelectorAll('.sat-tab').forEach((btn) => {
@@ -206,7 +206,7 @@ function renderSatHotels() {
   if (!grid) return;
   grid.innerHTML = '';
 
-  SAT_HOTELS.forEach((h) => {
+  SAT_BOOKED_CARDS.forEach((h) => {
     const card = document.createElement('div');
     card.className = 'hotel-card';
 
@@ -711,7 +711,7 @@ document.getElementById('btnResetChecklist')?.addEventListener('click', () => {
 // ============================================================
 // INIT
 // ============================================================
-renderSatPlan('coastal');
+renderSatPlan('mall');
 renderSatHotels();
 renderShowTable();
 renderStepStrip('gs');
