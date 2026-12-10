@@ -105,6 +105,28 @@ body {
   border: 1.5px solid #a7f3d0;
 }
 
+.pill-amber {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1.5px solid #fcd34d;
+}
+
+.weather-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 9px;
+}
+
+.weather-strip span {
+  font-size: 12px;
+  color: #1e293b;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 3px 9px;
+}
+
 .hero-sub {
   margin: 6px 0 0;
   font-size: 13px;
@@ -605,8 +627,12 @@ body {
   overflow: auto;
   background: #dbeafe;
   padding: 8px;
-  max-height: 550px;
+  max-height: 680px;
   -webkit-overflow-scrolling: touch;
+}
+
+.map-stage-ov .svg-fallback-wrap {
+  max-height: 760px;
 }
 
 .map-stage-wrap.is-svg-mode .leaflet-map-box {
@@ -735,6 +761,34 @@ body {
   background: #0f172a;
   color: #ffffff;
   border-color: #e11d48;
+}
+
+.step-pin.is-hotel .step-pin-name {
+  background: #fffbeb;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+
+.step-pill.is-hotel-pill:not(.active) {
+  background: #fffbeb;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.quick-pin-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-hotel {
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fcd34d;
+}
+
+.chip-hotel:hover {
+  background: #fef3c7;
 }
 
 .ov-pin {
@@ -1100,6 +1154,10 @@ body {
   line-height: 1.58;
 }
 
+.info-box span {
+  white-space: pre-line;
+}
+
 .info-box strong {
   display: block;
   margin-bottom: 3px;
@@ -1253,7 +1311,7 @@ body {
 /* Timeline */
 .timeline-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -1264,6 +1322,8 @@ body {
   padding: 18px 20px;
   box-shadow: var(--shadow);
   scroll-margin-top: 66px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .day-block-head {
@@ -1362,6 +1422,249 @@ body {
   background: #fffbeb;
   color: #92400e;
   border-left: 3px solid #f59e0b;
+}
+
+/* v3 Timeline enrichments */
+.day-anchor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 2px 0;
+}
+
+.chip-draft { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.chip-gs { background: #fff1f2; border-color: #fda4af; color: #be123c; }
+.chip-cl { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+.chip-back { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+
+.day-block-draft {
+  border-style: dashed;
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #fffdf7 0%, #ffffff 120px);
+}
+
+.day-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ferry-ticket-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 11px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  color: #0c4a6e;
+}
+
+.ferry-ticket-strip code,
+.fallback-box code {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.sat-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.sat-tab {
+  appearance: none;
+  border: 1.5px solid #fcd34d;
+  background: #ffffff;
+  color: #78350f;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 7px 12px;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.sat-tab:hover {
+  background: #fef3c7;
+}
+
+.sat-tab.active {
+  background: #d97706;
+  border-color: #d97706;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25);
+}
+
+.sat-fit-note {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #92400e;
+  background: #fef3c7;
+  border-radius: 9px;
+  padding: 6px 11px;
+  margin-bottom: 6px;
+}
+
+.tl-time-draft {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.sub-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0 10px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--line);
+}
+
+.sub-section-head h4 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.hotel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hotel-card {
+  background: #f8fafc;
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hotel-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hotel-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: #92400e;
+  background: #fef3c7;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.hotel-dist {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0369a1;
+}
+
+.hotel-name {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.hotel-addr {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.hotel-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.hotel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.jump-link-soft {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.jump-link-soft:hover {
+  background: #334155;
+  color: #ffffff;
+  border-color: #334155;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.show-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 560px;
+}
+
+.show-table th,
+.show-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.show-table th {
+  background: #f1f5f9;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.show-table tr:last-child td {
+  border-bottom: none;
+}
+
+.col-show-name {
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.col-show-pick {
+  font-weight: 700;
+  color: var(--sea-deep);
+}
+
+.fallback-box {
+  margin-top: 12px;
+  background: #f1f5f9;
+  border: 1.5px dashed #94a3b8;
+  border-radius: 12px;
+  padding: 10px 13px;
+  font-size: 12.5px;
+  color: #334155;
+  line-height: 1.6;
 }
 
 /* Checklist */
@@ -1564,7 +1867,8 @@ body {
     grid-template-columns: 1fr;
   }
   .day-cards,
-  .check-grid {
+  .check-grid,
+  .hotel-grid {
     grid-template-columns: 1fr;
   }
   .day-block {

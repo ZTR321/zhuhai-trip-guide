@@ -2,6 +2,7 @@ import {
   wgs84ToGcj02,
   formatLegMeta,
   buildAmapNavUrl,
+  buildAmapSearchUrl,
   computeChecklistStats,
 } from './core/geo-engine.js';
 import {
@@ -11,16 +12,19 @@ import {
   CL_STEPS,
   CL_EXTRA_POIS,
   CL_LAKE_POLYGON,
+  CL_SHOW_TABLE,
   OV_HUBS,
+  SAT_PLANS,
+  SAT_HOTELS,
   CHECKLIST_DATA,
 } from './data/trip-data.js';
 import { TripMapController, BASE_MODE_META } from './map-renderer.js';
 
-const LS_KEY_V3 = 'zhuhai_trip_checklist_2026_v3';
-const LS_KEY_V2 = 'zhuhai_trip_checklist_2026_v2';
+const LS_KEY_V4 = 'zhuhai_trip_checklist_2026_v4';
 
 const state = {
-  tab: 'guishan',
+  tab: 'timeline',
+  satPlan: 'coastal',
   gs: { idx: 0, filter: 'all', timer: null },
   cl: { idx: 0, timer: null },
   ov: { idx: 0 },
@@ -69,16 +73,26 @@ async function copyText(text, label) {
   }
 }
 
-function formatCoordReadout(lat, lng, mode) {
-  if (mode === 'osm' || mode === 'svg') {
-    return `WGS-84 实测：${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+function formatCoordReadout(item, mode) {
+  if (item.coordNote) {
+    return item.coordNote;
   }
-  const [gLat, gLng] = wgs84ToGcj02(lat, lng);
+  if (mode === 'osm' || mode === 'svg') {
+    return `WGS-84 实测：${item.lat.toFixed(6)}, ${item.lng.toFixed(6)}`;
+  }
+  const [gLat, gLng] = wgs84ToGcj02(item.lat, item.lng);
   return `GCJ-02 高德坐标：${gLat.toFixed(6)}, ${gLng.toFixed(6)}`;
 }
 
+function resolveNavHref(item) {
+  if (item.useSearchNav) {
+    return buildAmapSearchUrl(item.searchKey || item.shortName || item.name, '珠海');
+  }
+  return buildAmapNavUrl(item.lat, item.lng, item.searchKey || item.shortName || item.name);
+}
+
 // ============================================================
-// MAP CONTROLLERS
+// MAP CONTROLLERS (LAZY INITIALIZED WHEN TAB OPENS)
 // ============================================================
 const controllers = {};
 
@@ -149,6 +163,115 @@ controllers.ov = new TripMapController({
 controllers.ov.onModeChange = (mode) => syncModeButtons('ov', mode);
 
 // ============================================================
+// SATURDAY DRAFT & CHIMELONG SHOW TABLE RENDERING
+// ============================================================
+function renderSatPlan(planId) {
+  const plan = SAT_PLANS[planId] || SAT_PLANS.coastal;
+  state.satPlan = plan.id;
+
+  document.querySelectorAll('.sat-tab').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.satPlan === plan.id);
+  });
+
+  const fitEl = document.getElementById('sat-fit-note');
+  if (fitEl) fitEl.textContent = plan.fit;
+
+  const listEl = document.getElementById('sat-plan-steps');
+  if (!listEl) return;
+  listEl.innerHTML = '';
+
+  plan.steps.forEach((st) => {
+    const row = document.createElement('div');
+    row.className = 'tl-item';
+
+    const timeDiv = document.createElement('div');
+    timeDiv.className = 'tl-time tl-time-draft';
+    timeDiv.textContent = st.time;
+
+    const bodyDiv = document.createElement('div');
+    bodyDiv.className = 'tl-body';
+    const h4 = document.createElement('h4');
+    h4.textContent = st.title;
+    const p = document.createElement('p');
+    p.textContent = st.desc;
+    bodyDiv.append(h4, p);
+
+    row.append(timeDiv, bodyDiv);
+    listEl.appendChild(row);
+  });
+}
+
+function renderSatHotels() {
+  const grid = document.getElementById('sat-hotel-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  SAT_HOTELS.forEach((h) => {
+    const card = document.createElement('div');
+    card.className = 'hotel-card';
+
+    const top = document.createElement('div');
+    top.className = 'hotel-top';
+    const tag = document.createElement('span');
+    tag.className = 'hotel-tag';
+    tag.textContent = h.tag;
+    const dist = document.createElement('span');
+    dist.className = 'hotel-dist';
+    dist.textContent = h.toPort;
+    top.append(tag, dist);
+
+    const name = document.createElement('strong');
+    name.className = 'hotel-name';
+    name.textContent = h.name;
+
+    const addr = document.createElement('div');
+    addr.className = 'hotel-addr';
+    addr.textContent = `📍 ${h.addr}`;
+
+    const note = document.createElement('p');
+    note.className = 'hotel-note';
+    note.textContent = h.note;
+
+    const actions = document.createElement('div');
+    actions.className = 'hotel-actions';
+
+    const nav = document.createElement('a');
+    nav.className = 'jump-link';
+    nav.href = buildAmapSearchUrl(h.searchKey, '珠海');
+    nav.target = '_blank';
+    nav.rel = 'noopener noreferrer';
+    nav.textContent = '🧭 高德搜店';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'jump-link jump-link-soft';
+    copyBtn.textContent = '📋 复制店名';
+    copyBtn.addEventListener('click', () => copyText(h.name, h.name));
+
+    actions.append(nav, copyBtn);
+    card.append(top, name, addr, note, actions);
+    grid.appendChild(card);
+  });
+}
+
+function renderShowTable() {
+  const tbody = document.querySelector('#cl-show-table tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  CL_SHOW_TABLE.forEach((row) => {
+    const tr = document.createElement('tr');
+    [row.name, row.area, row.times, row.seat, row.pick].forEach((val, idx) => {
+      const td = document.createElement('td');
+      td.textContent = val;
+      if (idx === 0) td.className = 'col-show-name';
+      if (idx === 4) td.className = 'col-show-pick';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+// ============================================================
 // STEP GUIDE RENDERING (GS / CL)
 // ============================================================
 function getSteps(key) {
@@ -167,16 +290,17 @@ function renderStepStrip(key) {
       key === 'gs' &&
       state.gs.filter !== 'all' &&
       step.id !== 1 &&
+      !step.isHotel &&
       step.group !== state.gs.filter;
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `step-pill${isAct ? ' active' : ''}${isDim ? ' is-dimmed' : ''}`;
+    btn.className = `step-pill${isAct ? ' active' : ''}${isDim ? ' is-dimmed' : ''}${step.isHotel ? ' is-hotel-pill' : ''}`;
     btn.dataset.stepIdx = String(idx);
 
     const num = document.createElement('span');
     num.className = 'num';
-    num.textContent = String(step.id);
+    num.textContent = step.isHotel ? '🏡' : String(step.id);
 
     const label = document.createElement('span');
     label.textContent = step.shortName;
@@ -205,13 +329,13 @@ function renderGuideCard(key) {
   document.getElementById(`${key}-badge`).textContent = `${step.badge} · ${idx + 1}/${steps.length}`;
   document.getElementById(`${key}-time`).textContent = step.time;
   document.getElementById(`${key}-title`).textContent = step.title;
-  document.getElementById(`${key}-gps`).textContent = formatCoordReadout(step.lat, step.lng, ctrl.mode);
+  document.getElementById(`${key}-gps`).textContent = formatCoordReadout(step, ctrl.mode);
   document.getElementById(`${key}-walk`).textContent = step.walk;
   document.getElementById(`${key}-play`).textContent = step.play;
   document.getElementById(`${key}-tip`).textContent = step.tip;
 
   const navBtn = document.getElementById(`${key}-nav-btn`);
-  navBtn.href = buildAmapNavUrl(step.lat, step.lng, step.searchKey || step.shortName);
+  navBtn.href = resolveNavHref(step);
 
   const legBar = document.getElementById(`${key}-next-leg`);
   legBar.innerHTML = '';
@@ -233,8 +357,8 @@ function renderGuideCard(key) {
     const doneSpan = document.createElement('span');
     doneSpan.textContent =
       key === 'gs'
-        ? '🏁 已到桂山岛终点站！17:15 直达横琴码头 →'
-        : '🎆 已到长隆压轴终站！20:00 烟花秀完美收官';
+        ? '🏁 已到桂山岛终点站！周一 10:20 赴九洲港 → 转战长隆'
+        : '🎆 已到长隆压轴终站！20:00 烟花无人机秀完美收官';
     legBar.appendChild(doneSpan);
   }
 }
@@ -295,7 +419,7 @@ function renderOvStrip() {
     badge.textContent = hub.code;
 
     const text = document.createElement('span');
-    text.textContent = `${hub.emoji} ${hub.name.replace(/（.*?）/g, '')}`;
+    text.textContent = `${hub.emoji} ${hub.name.replace(/（.*?）/g, '').replace(/\(.*?\)/g, '')}`;
 
     btn.append(badge, text);
     btn.addEventListener('click', () => selectOvHub(idx, true));
@@ -308,10 +432,9 @@ function renderOvDetail() {
   if (!hub) return;
   const next = OV_HUBS[(state.ov.idx + 1) % OV_HUBS.length];
   document.getElementById('ov-leg-chip').textContent = `下段 ${hub.code}→${next.code}：${hub.legLabel}`;
-  document.getElementById('ov-gps').textContent = formatCoordReadout(hub.lat, hub.lng, controllers.ov.mode);
-  // hub.detail 来自本地静态 trip-data.js，含 <strong> 排版强调
+  document.getElementById('ov-gps').textContent = formatCoordReadout(hub, controllers.ov.mode);
   document.getElementById('ov-detail-text').innerHTML = hub.detail;
-  document.getElementById('ov-nav-btn').href = buildAmapNavUrl(hub.lat, hub.lng, hub.searchKey || hub.name);
+  document.getElementById('ov-nav-btn').href = resolveNavHref(hub);
 }
 
 function selectOvHub(idx, fly = false) {
@@ -345,9 +468,8 @@ function switchTab(tabId) {
 function jumpToMapStep(tabId, idx) {
   switchTab(tabId);
   if (tabId === 'guishan') {
-    // 若当前筛选把目标点灰掉了，自动恢复全部11步
     const step = GS_STEPS[idx];
-    if (step && state.gs.filter !== 'all' && step.id !== 1 && step.group !== state.gs.filter) {
+    if (step && state.gs.filter !== 'all' && step.id !== 1 && !step.isHotel && step.group !== state.gs.filter) {
       state.gs.filter = 'all';
       document.querySelectorAll('[data-gs-filter]').forEach((c) => {
         c.classList.toggle('active', c.dataset.gsFilter === 'all');
@@ -355,13 +477,13 @@ function jumpToMapStep(tabId, idx) {
       controllers.gs.setFilter('all');
     }
     selectStep('gs', idx, false);
-    window.setTimeout(() => controllers.gs.flyToStep(idx), 180);
+    window.setTimeout(() => controllers.gs.flyToStep(idx), 200);
   } else if (tabId === 'chimelong') {
     selectStep('cl', idx, false);
-    window.setTimeout(() => controllers.cl.flyToStep(idx), 180);
+    window.setTimeout(() => controllers.cl.flyToStep(idx), 200);
   } else if (tabId === 'overview') {
     selectOvHub(idx, false);
-    window.setTimeout(() => controllers.ov.flyToStep(idx), 180);
+    window.setTimeout(() => controllers.ov.flyToStep(idx), 200);
   }
 
   const tabsEl = document.getElementById('mainTabs');
@@ -375,14 +497,8 @@ function jumpToMapStep(tabId, idx) {
 // ============================================================
 function loadChecks() {
   try {
-    const rawV3 = localStorage.getItem(LS_KEY_V3);
-    if (rawV3) return JSON.parse(rawV3) || {};
-    const rawV2 = localStorage.getItem(LS_KEY_V2);
-    if (rawV2) {
-      const migrated = JSON.parse(rawV2) || {};
-      localStorage.setItem(LS_KEY_V3, JSON.stringify(migrated));
-      return migrated;
-    }
+    const raw = localStorage.getItem(LS_KEY_V4);
+    if (raw) return JSON.parse(raw) || {};
   } catch {
     // ignore storage errors
   }
@@ -391,7 +507,7 @@ function loadChecks() {
 
 function saveChecks(obj) {
   try {
-    localStorage.setItem(LS_KEY_V3, JSON.stringify(obj));
+    localStorage.setItem(LS_KEY_V4, JSON.stringify(obj));
   } catch {
     // ignore storage errors
   }
@@ -458,6 +574,11 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 });
 
+// 周六暂定 3 套方案切换
+document.querySelectorAll('.sat-tab').forEach((btn) => {
+  btn.addEventListener('click', () => renderSatPlan(btn.dataset.satPlan));
+});
+
 // 底图模式切换
 document.querySelectorAll('.seg-btn[data-map]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -509,7 +630,7 @@ document.querySelectorAll('[data-gs-filter]').forEach((chip) => {
     state.gs.filter = filter;
 
     if (filter !== 'all') {
-      const firstIdx = GS_STEPS.findIndex((s) => s.group === filter);
+      const firstIdx = GS_STEPS.findIndex((s) => s.group === filter && !s.isHotel);
       if (firstIdx >= 0) state.gs.idx = firstIdx;
     }
     controllers.gs.setActiveIndex(state.gs.idx, { fly: false });
@@ -519,7 +640,19 @@ document.querySelectorAll('[data-gs-filter]').forEach((chip) => {
   });
 });
 
-// 长隆直看烟花机位按钮
+// 快捷定位按钮
+document.getElementById('btnJumpHotel')?.addEventListener('click', () => {
+  stopPlay('gs');
+  selectStep('gs', 1, true);
+  showToast('🏡 已定位到已订美宿：里苑·中桂岛（爱民路16号）');
+});
+
+document.getElementById('btnJumpSunset')?.addEventListener('click', () => {
+  stopPlay('gs');
+  selectStep('gs', 9, true);
+  showToast('🌅 已定位到⑩一号堤网红灯塔（周日 17:43 日落）');
+});
+
 document.getElementById('btnJumpFirework')?.addEventListener('click', () => {
   stopPlay('cl');
   selectStep('cl', 13, true);
@@ -578,6 +711,9 @@ document.getElementById('btnResetChecklist')?.addEventListener('click', () => {
 // ============================================================
 // INIT
 // ============================================================
+renderSatPlan('coastal');
+renderSatHotels();
+renderShowTable();
 renderStepStrip('gs');
 renderGuideCard('gs');
 renderStepStrip('cl');
@@ -585,9 +721,6 @@ renderGuideCard('cl');
 renderOvStrip();
 renderOvDetail();
 renderChecklist();
-
-// 初始化默认激活的桂山岛地图
-controllers.gs.refreshLayout(true);
 
 // 窗口尺寸变化时自动刷新当前可见 Leaflet 地图
 window.addEventListener('resize', () => {

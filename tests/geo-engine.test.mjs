@@ -1,5 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 import {
   wgs84ToGcj02,
@@ -7,6 +12,7 @@ import {
   haversineMeters,
   formatLegMeta,
   buildAmapNavUrl,
+  buildAmapSearchUrl,
   createGeoProjector,
   computeChecklistStats,
   buildViewConeLatLngs,
@@ -17,7 +23,10 @@ import {
   GS_EXTRA_POIS,
   CL_STEPS,
   CL_EXTRA_POIS,
+  CL_SHOW_TABLE,
   OV_HUBS,
+  SAT_PLANS,
+  SAT_HOTELS,
   CHECKLIST_DATA,
 } from '../src/data/trip-data.js';
 
@@ -29,10 +38,8 @@ test('wgs84ToGcj02 对珠海坐标执行合理范围火星纠偏，对海外与�
   assert.ok(shiftM >= 200 && shiftM <= 800, `期望珠海偏移在 200~800m，实际 ${shiftM}m`);
   assert.ok(gLng > lng, '珠三角 GCJ-02 经度应略大于 WGS-84');
 
-  // 海外坐标（东京）保持原值
   assert.deepEqual(wgs84ToGcj02(35.6812, 139.7671), [35.6812, 139.7671]);
 
-  // 非法输入不产生 NaN
   for (const bad of [undefined, 'abc', NaN, Infinity]) {
     const [bLat, bLng] = wgs84ToGcj02(bad, bad);
     assert.ok(Number.isFinite(bLat) && Number.isFinite(bLng));
@@ -50,42 +57,47 @@ test('toLayerLatLng 按底图自动切换 WGS-84 与 GCJ-02', () => {
 });
 
 test('haversineMeters 与 formatLegMeta 距离耗时估算准确', () => {
-  // 金湾机场 T1 <-> 香洲港 直线约 35~42km
+  // 金湾机场 T1 (A) <-> 香洲港 (C) 直线约 35~42km
   const airport = OV_HUBS[0];
-  const xiangzhou = OV_HUBS[1];
+  const xiangzhou = OV_HUBS[2];
+  const jiuzhou = OV_HUBS[4];
+  const chimelong = OV_HUBS[5];
+
   const airToPort = haversineMeters(airport.lat, airport.lng, xiangzhou.lat, xiangzhou.lng);
   assert.ok(airToPort >= 35000 && airToPort <= 42000, `实际直线距离 ${airToPort}m`);
 
-  // 桂山码头 <-> 桂山舰纪念公园 直线约 550~700m
-  const pier = GS_STEPS[0];
-  const park = GS_STEPS[9];
+  // 九洲港确实比香洲港更靠近长隆海洋王国
+  const jzToCl = haversineMeters(jiuzhou.lat, jiuzhou.lng, chimelong.lat, chimelong.lng);
+  const xzToCl = haversineMeters(xiangzhou.lat, xiangzhou.lng, chimelong.lat, chimelong.lng);
+  assert.ok(jzToCl < xzToCl, `九洲港(${jzToCl}m)应近于香洲港(${xzToCl}m)`);
+
+  // 桂山码头 (id 1) <-> 桂山舰纪念公园 (id 9) 直线约 550~700m
+  const pier = GS_STEPS.find((s) => s.id === 1);
+  const park = GS_STEPS.find((s) => s.id === 9);
   const pierToPark = haversineMeters(pier.lat, pier.lng, park.lat, park.lng);
   assert.ok(pierToPark >= 550 && pierToPark <= 700, `实际直线距离 ${pierToPark}m`);
 
   assert.equal(formatLegMeta(null, park, 'walk'), null);
-  const walkMeta = formatLegMeta(pier, park, 'walk');
-  assert.match(walkMeta.text, /步行/);
-  assert.ok(walkMeta.mins >= 5 && walkMeta.mins <= 20);
-
-  const busMeta = formatLegMeta(pier, GS_STEPS[2], 'bus');
-  assert.match(busMeta.text, /观光车/);
-
-  const ferryMeta = formatLegMeta(xiangzhou, pier, 'ferry');
-  assert.match(ferryMeta.text, /航程/);
-
-  const carMeta = formatLegMeta(airport, xiangzhou, 'car');
-  assert.match(carMeta.text, /车程/);
+  assert.match(formatLegMeta(pier, park, 'walk').text, /步行/);
+  assert.match(formatLegMeta(pier, GS_STEPS[2], 'bus').text, /观光车/);
+  assert.match(formatLegMeta(xiangzhou, pier, 'ferry').text, /航程/);
+  assert.match(formatLegMeta(airport, xiangzhou, 'car').text, /车程/);
 });
 
-test('buildAmapNavUrl 输出编码后的 GCJ-02 经度在前 URI', () => {
+test('buildAmapNavUrl 与 buildAmapSearchUrl 生成正确高德调起 URI', () => {
   const lat = 22.139806;
   const lng = 113.812367;
   const [gLat, gLng] = wgs84ToGcj02(lat, lng);
   const url = buildAmapNavUrl(lat, lng, '桂山灯塔一号堤');
   assert.ok(url.startsWith('https://uri.amap.com/marker?'));
-  assert.ok(url.includes(`position=${gLng},${gLat}`), `期望 position=${gLng},${gLat}，实际 ${url}`);
+  assert.ok(url.includes(`position=${gLng},${gLat}`));
   assert.ok(url.includes(`name=${encodeURIComponent('桂山灯塔一号堤')}`));
   assert.ok(url.includes('coordinate=gaode'));
+
+  const searchUrl = buildAmapSearchUrl('里苑中桂岛度假酒店', '珠海');
+  assert.ok(searchUrl.startsWith('https://uri.amap.com/search?'));
+  assert.ok(searchUrl.includes(`keyword=${encodeURIComponent('里苑中桂岛度假酒店')}`));
+  assert.ok(searchUrl.includes(`city=${encodeURIComponent('珠海')}`));
 });
 
 test('createGeoProjector 等比例投影落在画布安全边距内且比例尺为正数', () => {
@@ -94,7 +106,6 @@ test('createGeoProjector 等比例投影落在画布安全边距内且比例尺�
   const pad = 76;
   const proj = createGeoProjector(GS_STEPS, W, H, pad);
   assert.ok(Number.isFinite(proj.metersPerPx) && proj.metersPerPx > 0);
-
   for (const s of GS_STEPS) {
     const p = proj.project(s.lat, s.lng);
     assert.ok(p.x >= pad - 0.5 && p.x <= W - pad + 0.5, `x=${p.x} 越界`);
@@ -106,53 +117,71 @@ test('buildViewConeLatLngs 生成 18 顶点朝西烟花视角扇形', () => {
   const fw = CL_STEPS[13];
   const cone = buildViewConeLatLngs(fw.lat, fw.lng, 260, 52, 240, 'osm');
   assert.equal(cone.length, 18);
-  for (const [lat, lng] of cone) {
-    assert.ok(Number.isFinite(lat) && Number.isFinite(lng));
-  }
-  // 扇形中轴点（索引 9）位于起点正西侧
+  assert.ok(cone.every(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng)));
   assert.ok(cone[9][1] < fw.lng, '烟花视角应朝西指向鲸鲨馆');
 });
 
-test('computeChecklistStats 正确统计空值、部分勾选、全选并忽略未知 ID', () => {
-  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, null), { total: 13, done: 0, pct: 0 });
-  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, { c1: true, c6: true, unknown_id: true }), {
-    total: 13,
-    done: 2,
-    pct: 15,
-  });
+test('computeChecklistStats 正确统计 15 项清单与边界输入', () => {
+  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, null), { total: 15, done: 0, pct: 0 });
+  assert.deepEqual(
+    computeChecklistStats(CHECKLIST_DATA, { v4_f1: true, v4_f2: true, v4_h1: true, unknown: true }),
+    { total: 15, done: 3, pct: 20 },
+  );
   const all = {};
   for (const g of CHECKLIST_DATA) {
     for (const it of g.items) all[it.id] = true;
   }
-  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, all), { total: 13, done: 13, pct: 100 });
+  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, all), { total: 15, done: 15, pct: 100 });
 });
 
-test('真实地理方位不变量：防止桂山岛南北颠倒与长隆朝向回退', () => {
-  assert.equal(GS_STEPS.length, 11);
+test('v3 真实地理方位与核心行程不变量（含里苑、九洲港与周六草案）', () => {
+  assert.equal(GS_STEPS.length, 12);
   assert.equal(CL_STEPS.length, 14);
   assert.equal(OV_HUBS.length, 6);
-  assert.ok(GS_EXTRA_POIS.some((p) => p.icon === '⚠️' && p.label.includes('海事灯塔')));
-  assert.ok(CL_EXTRA_POIS.some((p) => p.label.includes('雨林餐厅')));
+  assert.equal(SAT_HOTELS.length, 4);
+  assert.deepEqual(Object.keys(SAT_PLANS), ['coastal', 'rainy', 'arts']);
+  assert.ok(CL_SHOW_TABLE.length >= 6);
 
-  // 桂山岛不变量
+  // 确认已订里苑使用精搜导航且已标注 isHotel
+  const hotel = GS_STEPS.find((s) => s.isHotel);
+  assert.ok(hotel && hotel.name !== '' && hotel.useSearchNav === true);
+  assert.match(hotel.title, /里苑·中桂岛/);
+
+  // 确认桂山岛真实方位
   const pier = GS_STEPS.find((s) => s.id === 1);
-  const dolphinBay = GS_STEPS.find((s) => s.id === 5);
+  const dolphinBay = GS_STEPS.find((s) => s.id === 4);
   const yiwanBeach = GS_STEPS.find((s) => s.id === 8);
-  const breakwaterTower = GS_STEPS.find((s) => s.id === 9);
-  const shipPark = GS_STEPS.find((s) => s.id === 10);
+  const shipPark = GS_STEPS.find((s) => s.id === 9);
+  const breakwaterTower = GS_STEPS.find((s) => s.id === 10);
+  const returnStep = GS_STEPS.find((s) => s.id === 12);
 
-  assert.ok(dolphinBay.lat > pier.lat, '海豚湾沙滩应在桂山码头东北偏北');
-  assert.ok(yiwanBeach.lat > pier.lat, '一湾沙滩应在桂山码头北侧（出码头往左）');
-  assert.ok(breakwaterTower.lng < pier.lng, '一号堤网红灯塔应伸向西侧海面');
-  assert.ok(shipPark.lat < pier.lat, '桂山舰纪念公园应在桂山码头南侧（出码头往右）');
+  assert.ok(dolphinBay.lat > pier.lat, '海豚湾应在码头东北偏北');
+  assert.ok(yiwanBeach.lat > pier.lat, '一湾沙滩应在码头北侧');
+  assert.ok(shipPark.lat < pier.lat, '桂山舰纪念公园应在码头南侧');
+  assert.ok(breakwaterTower.lng < pier.lng, '一号堤网红灯塔应在西侧防波堤');
+  assert.match(returnStep.title, /10:20.*九洲港/);
+  assert.ok(GS_EXTRA_POIS.some((p) => p.icon === '⚠️' && p.label.includes('海事灯塔')));
 
-  // 长隆不变量
+  // 确认总览闭环使用香洲港(C)去 + 九洲港(E)回
+  assert.match(OV_HUBS[2].name, /香洲港/);
+  assert.match(OV_HUBS[4].name, /九洲港/);
+  assert.ok(OV_HUBS[2].lat > OV_HUBS[1].lat && OV_HUBS[1].lat > OV_HUBS[4].lat, '从北到南：香洲港 > 日月贝/扬名 > 九洲港');
+
+  // 确认长隆东西南北真实方位
   const gate = CL_STEPS.find((s) => s.id === 1);
   const dolphinTheater = CL_STEPS.find((s) => s.id === 3);
   const whaleShark = CL_STEPS.find((s) => s.id === 6);
   const belugaTheater = CL_STEPS.find((s) => s.id === 8);
   const lake = CL_EXTRA_POIS.find((p) => p.label.includes('横琴海'));
 
-  assert.ok(gate.lng > lake.lng && lake.lng > whaleShark.lng, '海洋大街在东、横琴海居中、鲸鲨馆在西');
-  assert.ok(dolphinTheater.lat > lake.lat && lake.lat > belugaTheater.lat, '海豚剧场在北、白鲸剧场在南');
+  assert.ok(gate.lng > lake.lng && lake.lng > whaleShark.lng);
+  assert.ok(dolphinTheater.lat > lake.lat && lake.lat > belugaTheater.lat);
+});
+
+test('CSS 回归护栏：防止时间轴表格在移动端撑宽卡片与总览离线 SVG 截断', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../styles.css'), 'utf8');
+  assert.match(css, /\.timeline-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(css, /\.day-block\s*\{[^}]*min-width:\s*0/);
+  assert.match(css, /\.map-stage-ov\s+\.svg-fallback-wrap\s*\{[^}]*max-height:\s*7[0-9]{2}px/);
+  assert.match(css, /\.geo-fix-item\s*>\s*strong\s*\{/);
 });

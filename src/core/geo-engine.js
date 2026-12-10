@@ -109,6 +109,15 @@ export function buildAmapNavUrl(lat, lng, name) {
 }
 
 /**
+ * 生成高德地图按关键词搜 POI 链接（适合酒店/餐厅精确到正门入口）
+ */
+export function buildAmapSearchUrl(keyword, city = '珠海') {
+  const kw = encodeURIComponent(String(keyword || '珠海'));
+  const ct = encodeURIComponent(String(city || '珠海'));
+  return `https://uri.amap.com/search?keyword=${kw}&city=${ct}&callnative=1`;
+}
+
+/**
  * 生成等比例真实经纬度 -> 离线 SVG 画布投影器（考虑纬度 cos 缩放，绝不变形）
  */
 export function createGeoProjector(points, width = 920, height = 620, padding = 76) {

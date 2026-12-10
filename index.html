@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
-  <meta name="description" content="珠海·桂山岛·长隆 4天3晚真实地图交互保姆级攻略：高德街道/卫星实景/离线等比例详图一键切换，含精确GCJ-02纠偏坐标、步距耗时与高德导航。" />
+  <meta name="description" content="珠海·桂山岛·长隆 4天3晚真实地图超详保姆级攻略（v3 最终实操版）：周六日月贝暂定草案、周日09:00新海滨登岛住里苑中桂岛守17:43灯塔日落、周一06:56日出→10:20九洲港→长隆海洋王国与20:00烟花无人机秀。" />
   <meta name="theme-color" content="#0ea5e9" />
-  <title>珠海 · 桂山岛 · 长隆 4天3晚真实地图保姆级攻略</title>
+  <title>珠海 · 桂山岛 · 长隆 4天3晚真实地图攻略（v3 实操详版）</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="./styles.css" />
@@ -18,62 +18,478 @@
       <div class="hero-main">
         <div class="hero-title">
           <h1>🏝️ 珠海 · 桂山岛 · 长隆 4天3晚保姆级攻略</h1>
-          <span class="pill pill-rose">🧭 真实GPS实测地图 · 15:30落地最新版</span>
-          <span class="pill pill-sky">📡 国内免VPN直连 · 离线可看</span>
+          <span class="pill pill-rose">🏡 周日已订里苑·中桂岛</span>
+          <span class="pill pill-amber">⛴️ 香洲港去 · 九洲港回</span>
+          <span class="pill pill-sky">📡 高德直连 · 离线可看</span>
         </div>
         <p class="hero-sub">
-          📅 2026年12月12日(周六) — 12月15日(周二) ｜ ✈️ 上海往返 ｜ 🔁 顺时针大闭环不走回头路
+          📅 2026年12月12日(周六) — 12月15日(周二) ｜ ✈️ 上海往返（15:30 落地不赶船） ｜ 🎆 周一 20:00 长隆烟花+无人机秀
         </p>
+        <div class="weather-strip" aria-label="关键日天文与天气速览">
+          <span><strong>周六 12/12</strong> 市区暂定草案（等她选随时改）</span>
+          <span><strong>周日 12/13</strong> 桂山岛 09:00 登岛 · 日落 <strong>17:43</strong> · 多云间阴/偶有零星小雨 · 风4–5级</span>
+          <span><strong>周一 12/14</strong> 日出 <strong>06:56</strong> · 10:20 回九洲港 · 长隆 <strong>11:45–20:20</strong> · 多云转好</span>
+        </div>
       </div>
       <div class="hero-actions">
         <button type="button" class="btn btn-dark" id="btnPrint">🖨️ 打印 / 存PDF</button>
       </div>
     </header>
 
-    <!-- GEO CORRECTION NOTICE -->
+    <!-- ROUTE UPDATE & GEO CORRECTION NOTICE -->
     <details class="geo-fix-banner">
       <summary>
-        <span>🛠️ <strong>已按真实地图核验并修复 3 处旧版手绘方位偏差</strong>（点开查看，避免走反路）</span>
+        <span>🛠️ <strong>v3 重要更新：2 处船班变更 + 3 处旧版地图方位纠偏</strong>（点开核对，绝不跑空走反）</span>
         <span class="summary-arrow">详情 <i class="chev">▾</i></span>
       </summary>
       <div class="geo-fix-grid">
         <div class="geo-fix-item">
-          <strong>1. 桂山岛 · 海豚湾沙滩</strong>
-          <p>旧版画在东南角，实际在<strong>东北海岸（十三湾）</strong>，已修正到真实坐落位置。</p>
+          <strong>⛴️ 变更 1 · 12/12 停航顺延</strong>
+          <p>因 12/11–12/12 天气停航，改为<strong>周六住市区不赶船</strong>、<strong>周日 09:00「新海滨」登岛住里苑·中桂岛</strong>（反赚周日平日价 + 17:43 日落 + 周一转多云看日出！）。</p>
         </div>
         <div class="geo-fix-item">
-          <strong>2. 桂山岛 · 南北（左右）方向</strong>
-          <p>出码头<strong>面向岛内（朝东）</strong>：<strong>左手=北</strong>（海鲜街/爱民路/文天祥广场/一湾沙滩/一号堤网红灯塔），<strong>右手=南</strong>（桂山舰公园悬崖栈道）。同时标出南侧山顶 57m 海事灯塔避坑点，防止认错！</p>
+          <strong>🚢 变更 2 · 改回九洲港（重要）</strong>
+          <p>因横琴客运码头泊位扩建，<strong>「横琴⇄桂山岛」航线暂停运</strong>。周一返程改乘 <strong>10:20「海尧JZ」赴九洲港（45分钟，11:05到）</strong>，打车 30–35 分钟即达横琴/长隆！</p>
         </div>
         <div class="geo-fix-item">
-          <strong>3. 长隆海洋王国 · 真实朝向</strong>
-          <p>海洋大街在<strong>正东侧</strong>面朝正西入园，鲸鲨馆在<strong>正西顶端</strong>。进门右转朝北绕「横琴海」依然是完美逆时针、大湖始终在左手边，并已绘制 20:00 烟花秀朝西最佳视角扇形！</p>
+          <strong>🧭 纠偏 · 桂山岛 &amp; 长隆真实朝向</strong>
+          <p>①海豚湾在<strong>东北十三湾</strong>；②桂山码头<strong>面向岛内(朝东)</strong>：<strong>往左=北</strong>（里苑/爱民路/一湾/一号堤灯塔），<strong>往右=南</strong>（桂山舰公园），已标出南侧 57m 山顶海事灯塔避坑点；③长隆<strong>正东入园、鲸鲨馆正西</strong>。</p>
         </div>
       </div>
     </details>
 
     <!-- STICKY TABS -->
     <nav class="tabs" id="mainTabs" aria-label="攻略视图切换">
-      <button type="button" class="tab-btn active" data-tab="guishan">🏝️ 桂山岛 11步详图</button>
+      <button type="button" class="tab-btn active" data-tab="timeline">⏰ 4天超详时间轴</button>
+      <button type="button" class="tab-btn" data-tab="guishan">🏝️ 桂山岛 12步详图</button>
       <button type="button" class="tab-btn" data-tab="chimelong">🐋 长隆 14步详图</button>
       <button type="button" class="tab-btn" data-tab="overview">🗺️ 4天总览闭环图</button>
-      <button type="button" class="tab-btn" data-tab="timeline">⏰ 4天保姆级时间轴</button>
-      <button type="button" class="tab-btn" data-tab="checklist">✅ 行前清单 <span class="badge-count" id="checkBadge">0/13</span></button>
+      <button type="button" class="tab-btn" data-tab="checklist">✅ 行前清单 <span class="badge-count" id="checkBadge">0/15</span></button>
     </nav>
 
     <!-- ========================================================= -->
-    <!-- PANEL 1: GUISHAN ISLAND 11-STEP REAL MAP                  -->
+    <!-- PANEL 1: 4-DAY ULTRA-DETAILED TIMELINE                    -->
     <!-- ========================================================= -->
-    <section class="panel active" id="panel-guishan">
+    <section class="panel active" id="panel-timeline">
+      <div class="timeline-grid">
+
+        <!-- QUICK JUMP BAR FOR 4 DAYS -->
+        <div class="day-anchor-bar">
+          <button type="button" class="chip chip-draft" data-goto-day="day1">Day 1 周六 · 市区草案</button>
+          <button type="button" class="chip chip-gs" data-goto-day="day2">Day 2 周日 · 桂山岛+里苑 ✅</button>
+          <button type="button" class="chip chip-cl" data-goto-day="day3">Day 3 周一 · 日出+长隆烟花</button>
+          <button type="button" class="chip chip-back" data-goto-day="day4">Day 4 周二 · 早茶返沪</button>
+        </div>
+
+        <!-- DAY 1: SATURDAY DRAFT -->
+        <article class="day-block day-block-draft" id="tl-day1">
+          <div class="day-block-head">
+            <div>
+              <h3>📅 Day 1｜周六 12月12日：15:30 轻松落地 → 香洲浪漫初见夜</h3>
+              <p class="day-sub">因周六桂山岛停航已顺延，下面先按 3 套高分约会方案备好<strong>暂定草案</strong>，等她说想玩什么我们随时改！</p>
+            </div>
+            <span class="pill pill-amber">📝 暂定草案 · 等她拍板</span>
+          </div>
+
+          <!-- 3 Selectable Saturday Styles -->
+          <div class="sat-switcher" role="group" aria-label="周六暂定方案切换">
+            <button type="button" class="sat-tab active" data-sat-plan="coastal">🐚 默认主推：日月贝海滨夜</button>
+            <button type="button" class="sat-tab" data-sat-plan="rainy">☔ 下雨替换：扬名/富华里</button>
+            <button type="button" class="sat-tab" data-sat-plan="arts">🏮 文艺替换：北山大院古村</button>
+          </div>
+          <div class="sat-fit-note" id="sat-fit-note"></div>
+          <div id="sat-plan-steps"></div>
+
+          <div class="tl-note">
+            💡 <strong>初次见面加分小贴士：</strong>① 周六不用赶夜船，体面收拾好再碰头超从容；② 订房可优先<strong>两间相邻房 / 双床 / 套房</strong>把分寸感给足，女生安全感会拉满；③ 包里塞一把<strong>稍微宽一点的折叠伞</strong>，防傍晚零星小雨。
+          </div>
+
+          <!-- Saturday Hotel Quick Picker -->
+          <div class="sub-section-head">
+            <h4>🏨 周六晚推荐住宿（4 选 1 · 全在香洲，周日去香洲港超顺）</h4>
+            <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="1">🗺️ 在总览图看位置</button>
+          </div>
+          <div class="hotel-grid" id="sat-hotel-grid"></div>
+        </article>
+
+        <!-- DAY 2: SUNDAY GUISHAN ISLAND (CONFIRMED RIYUAN) -->
+        <article class="day-block" id="tl-day2">
+          <div class="day-block-head">
+            <div>
+              <h3>📅 Day 2｜周日 12月13日：09:00 登桂山岛深度慢游 + 守 17:43 灯塔日落</h3>
+              <p class="day-sub">单程船票：<strong>香洲港 → 桂山岛 09:00–09:50「新海滨」（1楼普通舱 ¥100）</strong> ｜ 天气参考：多云间阴（偶有零星小雨可能），东北风 4–5 级，日落 <strong>17:43</strong></p>
+            </div>
+            <span class="pill pill-rose">🏡 已订：里苑·中桂岛 ✅</span>
+          </div>
+
+          <div class="ferry-ticket-strip">
+            <span>🎫 <strong>去程必看：</strong>微信「香洲港」切<strong>单程</strong>买 <code>09:00→09:50</code> 新海滨（避开 08:40 宠物友好班）</span>
+            <span>💺 <strong>防晕选座：</strong>1 楼普通舱正中/中偏后（比 2 楼头等舱稳！）</span>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">07:45 – 08:40</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🥐 清淡早餐 → 打车 5–8 分钟到香洲港安检</h4>
+                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="2">🗺️ 看香洲港</button>
+              </div>
+              <p>早饭吃清淡好消化的（包子、粥、面包），<strong>别吃太撑、少喝牛奶豆浆和油腻食物</strong>。从扬名广场/日月贝附近打车 5–8 分钟到香洲港客运站，<strong>08:35 前</strong>刷身份证完成安检检票（通常提前 10–15 分钟停检）。</p>
+              <div class="tl-note">💊 <strong>贴心动作 #1：08:20 左右</strong>（开船前 40 分钟）提前递一颗低嗜睡防晕船咀嚼片给她！刚经历停航复航，海面可能稍有余浪。</div>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">09:00 – 09:50</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>⛴️ 「新海滨」双体客轮赴桂山岛（约 50 分钟）</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="0">🗺️ 看桂山码头</button>
+              </div>
+              <p>上船后选 <strong>1 楼普通舱正中间或中偏后</strong>，叮嘱她尽量闭眼听歌或看远方海平线，<strong>别低头刷手机</strong>。快靠岸前（约 09:40）微信给<strong>「里苑·中桂岛」管家</strong>发条消息：“我们坐 09:00 的船，09:50 到码头～”。</p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">09:50 – 10:15</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🛺 免费接驳车上里苑·中桂岛（爱民路 16 号）存行李</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="1">🗺️ 看里苑位置</button>
+              </div>
+              <p>下船直接在码头接驳区坐酒店免费观光车/专车上山（约 3 分钟），把登机箱<strong>免费寄存在前台</strong>，只背随身小包轻装玩东线！如果前一晚退房早，可顺口礼貌问一句能否提前拿房或先登记好身份证。</p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">10:15 – 12:00</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🚌 东线观光车轻松环岛：北山公路 → 海豚湾沙滩</h4>
+                <div class="jump-group">
+                  <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="2">🗺️ 环岛公路</button>
+                  <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="3">🗺️ 海豚湾</button>
+                </div>
+              </div>
+              <p>回到码头对面/海关旁坐岛内观光车（环岛约 30 元/人循环坐，或招手即停单程 5 元/人），打卡<strong>北山路蓝色环岛公路</strong>与<strong>东北海岸海豚湾沙滩（十三湾）</strong>。海豚湾 12 月人极少、海水清澈配礁石，慢逛拍照约 40 分钟后在路边招手坐观光车回码头。</p>
+              <div class="tl-note">🚫 不建议租电动车骑东线：坡陡弯急且 12 月东北风 4–5 级吹得冷，坐观光车省力又体面。</div>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">12:00 – 13:20</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🦞 桂海村海鲜街午餐 + 歇脚</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="4">🗺️ 看海鲜街</button>
+              </div>
+              <p>在码头北侧（出码头面向岛内往左手边走 4 分钟）吃顿热乎午饭：推荐<strong>清蒸海鱼、白灼海虾、海鲜砂锅粥</strong>或港式茶餐厅简餐。提前问里苑管家推荐明码标价的本地老店，点菜前先确认计价单位和加工费。</p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">13:30 – 14:40</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🏡 回里苑·中桂岛正式办入住 + 美宿拍照充电！</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="1">🗺️ 看里苑位置</button>
+              </div>
+              <p>这趟顺延的<strong>最大彩蛋时间！</strong>进房放下东西、休整补妆换好看衣服、手机补满电；趁下午自然光还亮，把里苑的<strong>无边泳池（12 月拍照不下水）、天空之镜、三角梅庭院、露台/浴缸</strong>拍一波绝美海岛度假照！</p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">14:45 – 15:50</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>📸 北线零折返下坡漫步：爱民路 → 咖啡馆 → 一湾沙滩</h4>
+                <div class="jump-group">
+                  <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="5">🗺️ 爱民路</button>
+                  <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="6">🗺️ 咖啡馆</button>
+                  <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="7">🗺️ 一湾沙滩</button>
+                </div>
+              </div>
+              <p>
+                <strong>① 14:45 爱民路斜坡（出里苑大门就是！）：</strong>用手机 2×/3× 长焦从坡顶往下拍，民居三角梅尽头直冲碧海蓝天，秒出“珠海小镰仓”大片（注意靠边避让电瓶车）。<br />
+                <strong>② 15:05 文天祥广场 &amp; 半山海景咖啡馆（走 2 分钟）：</strong>点两杯热饮靠窗/露台坐 30 分钟吹风聊天，全岛最松弛温柔的半小时。<br />
+                <strong>③ 15:35 一湾沙滩（下坡走 3 分钟）：</strong>精致港湾沙滩配白色游艇与渔港，沿亲水步道慢走打卡 15 分钟。
+              </p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">16:00 – 16:45</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🌊 南线：桂山舰纪念公园 &amp; 悬崖礁石木栈道（趁天亮走！）</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="8">🗺️ 看桂山舰公园</button>
+              </div>
+              <p><strong>特意排在日落前！</strong>沿海走过桂山码头（面向岛内朝东）继续往<strong>右手边（朝南）</strong>直走约 620 米（9 分钟）。下午金色斜阳拍英雄登陆点与临海礁石木栈道浪花极其震撼，而且趁天亮走比天黑折返安全得多。16:45 准时往北走回码头方向。</p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">16:55 – 17:55</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🌅 压轴：一号堤网红桂山灯塔守 17:43 橘子海日落！</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="9">🗺️ 看一号堤灯塔</button>
+              </div>
+              <p>回码头后往<strong>左手边（朝北）</strong>走上延伸进海面的防波堤尽头！从 17:15 金光晚霞一路拍到 <strong>17:43 日落海面</strong> 与 17:50 灯塔亮灯蓝调时刻，浪漫值封神！</p>
+              <div class="tl-note">⚠️ <strong>严防走错：</strong>南侧山顶树林里有座 57m 海事导航灯塔看不到近海（地图已标 ⚠️ 提醒），守日落一定走北侧防波堤尽头的<strong>⑩一号堤网红灯塔</strong>！</div>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">18:00 – 22:30</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🍲 海鲜晚餐 + 晚风集市 → 回里苑泡茶早歇</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="4">🗺️ 看海鲜街</button>
+              </div>
+              <p>下防波堤走 6 分钟回海鲜街吃热乎晚餐（海鲜火锅 / 蒜蓉生蚝 / 椒盐皮皮虾），饭后逛码头旁「晚风集市」吹风消食。约 20:00 微信叫<strong>里苑免费接驳车</strong>送回半山酒店，聊聊天尽量 22:30 前休息。</p>
+              <div class="tl-note">✅ <strong>睡前必找里苑管家确认 2 件事：</strong>① 帮约<strong>周一 06:20</strong> 看日出的早班观光车；② 约好<strong>周一 09:35</strong> 免费送下山到桂山码头的接驳车！</div>
+            </div>
+          </div>
+
+          <div class="fallback-box">
+            <strong>⏰ 如果周日想睡懒觉、改买 <code>12:40 → 13:30</code>「惠嘉华星」午船：</strong>
+            13:30 登岛直接免费车接去里苑办入住 + 院子快速拍照 → 14:35 东线观光车（环岛公路 + 海豚湾）→ 16:05 爱民路斜坡 &amp; 一湾沙滩打卡 → 16:55 直奔<strong>一号堤网红灯塔守 17:43 日落</strong>（咖啡馆与桂山舰公园二选一或留给体力充裕时），18:00 后完全一致！
+          </div>
+        </article>
+
+        <!-- DAY 3: MONDAY SUNRISE + JIUZHOU PORT + CHIMELONG -->
+        <article class="day-block" id="tl-day3">
+          <div class="day-block-head">
+            <div>
+              <h3>📅 Day 3｜周一 12月14日：追 06:56 日出 → 10:20 九洲港 → 长隆淡季全刷 + 20:00 烟花秀</h3>
+              <p class="day-sub">单程船票：<strong>桂山岛 → 九洲港 10:20–11:05「海尧JZ」（45分钟 · 1楼普通舱 ¥100）</strong> ｜ 天气参考：多云转好，东北风约 4 级，日出 <strong>06:56</strong></p>
+            </div>
+            <span class="pill pill-sky">🏠 住：横琴镇酒店（1晚）</span>
+          </div>
+
+          <div class="ferry-ticket-strip">
+            <span>🎫 <strong>返程必看：</strong>横琴码头航线扩建暂停运 → 微信「香洲港」切<strong>单程</strong>买 <code>10:20→11:05</code> 桂山岛→九洲港</span>
+            <span>🎉 <strong>烟花彩蛋：</strong>周一避开 12/7–12/13 无人机停演窗口</span>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">06:15 – 07:35</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🌅 北山高地 / 桂山水库追 06:56 海上日出</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="10">🗺️ 看日出高地</button>
+              </div>
+              <p>穿<strong>最厚的防风外套</strong>（清晨山顶冷风很透！），06:20 坐提前约好的早班观光车上东侧高地。06:30 天际泛红、<strong>06:56 太阳跃出东侧海面</strong>，还能远眺香港大屿山与海上风车。07:30 乘车下山。</p>
+              <div class="tl-note">😴 <strong>佛系赖床开关：</strong>如果周日晚聊太晚太困，或早上拉开窗帘发现云很厚/下雨，<strong>果断关闹钟睡到 08:30！</strong>把满血体力留给长隆玩到 20:30 一样超开心。</div>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">07:45 – 09:35</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🍜 里苑早餐 + 关键 1 小时回笼觉 + 收拾退房</h4>
+                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="1">🗺️ 看里苑位置</button>
+              </div>
+              <p>回酒店吃热呼呼的早餐（阿姨现煮面条口碑很好），<strong>08:15–09:15 一定躺平补 1 小时回笼觉！</strong>这一觉是你们能精神满满嗨到今晚 20:20 看烟花的秘诀。09:15 起身检查充电器/身份证，收拾行李准备退房。</p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">09:35 – 11:05</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>⛴️ 10:20「海尧JZ」离岛赴九洲港（仅 45 分钟！）</h4>
+                <div class="jump-group">
+                  <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="11">🗺️ 桂山候船</button>
+                  <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="4">🗺️ 九洲港</button>
+                </div>
+              </div>
+              <p>09:35 坐里苑免费接驳车下山到桂山码头；<strong>10:00 前</strong>刷身份证安检，坐 1 楼普通舱正中/中偏后。航程仅 45 分钟（11:05 靠岸），船上闭眼歇会儿顺便打开<strong>「长隆旅游」小程序</strong>看一眼今天三大剧场准确时刻！</p>
+              <div class="tl-note">💊 <strong>贴心动作 #2：09:40 左右</strong>（开船前 40 分钟）再递一颗低嗜睡防晕船咀嚼片给她！</div>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">11:05 – 11:50</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🚕 九洲港打车赴横琴放行李 → 轻装奔赴长隆</h4>
+                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="0">🗺️ 看长隆入口</button>
+              </div>
+              <p>出九洲港立刻叫网约车直奔<strong>横琴镇酒店</strong>（约 23 km，车程 <strong>30–35 分钟</strong>），约 11:40 到前台<strong>免费寄存大箱子</strong>，换轻装双肩包（带：身份证、满电充电宝、空水杯、防风外套、纸巾），打车 6 分钟刷身份证入园！（<em>想再省 10 分钟可直接打车到长隆正门付费寄存行李。</em>）</p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">11:50 – 12:35</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🎬 正东入园立刻右转（朝北）→ 海豚湾 · 5D 城堡影院</h4>
+                <div class="jump-group">
+                  <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="1">🗺️ 5D影院</button>
+                  <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="2">🗺️ 海豚剧场</button>
+                </div>
+              </div>
+              <p>12 月周一属于<strong>淡季工作日</strong>，绝大多数场馆 5–10 分钟直入，<strong>8.5 小时玩透绰绰有余！</strong>穿过巨型 LED 天幕见到「横琴海」立刻<strong>右转</strong>：首刷震撼的 <strong>5D 城堡影院</strong>（坐着看动感巨幕不累腿）+ 中华白海豚保育中心。<br /><em>💡 灵活微调：若 11:50 刚入园正好能卡进约 12:00/12:15 的海豚剧场午场，就先看海豚剧场再出来看 5D，全天彻底零折返！</em></p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">12:35 – 13:50</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🐋 雨林飞翔 → 正西顶端鲸鲨馆 + 互动船 + 午餐</h4>
+                <div class="jump-group">
+                  <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="3">🗺️ 海牛馆</button>
+                  <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="5">🗺️ 鲸鲨馆</button>
+                  <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="6">🗺️ 互动船</button>
+                </div>
+              </div>
+              <p>保持大湖在左手边逆时针走：<strong>海牛馆</strong>（拍蓝色缸体绝美侧颜）→ <strong>鹦鹉过山车</strong>（刺激，她怕晕直接跳过）→ <strong>鲸鲨馆（高光王牌！走弧形海底隧道，在 39.6 米巨屏前拉低曝光拍双人背影剪影！）</strong> → <strong>海底互动船</strong>。顺路在<strong>雨林餐厅</strong>（性价比高出餐快）或<strong>海底餐厅</strong>（边看鲸鲨吃西餐，需预约）吃午饭！</p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">14:00 – 15:20</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🤍 极地探险：白鲸剧场（必看！）→ 北极熊馆 → 企鹅馆</h4>
+                <div class="jump-group">
+                  <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="7">🗺️ 白鲸剧场</button>
+                  <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="8">🗺️ 企鹅馆</button>
+                </div>
+              </div>
+              <p>提前 15 分钟进<strong>白鲸剧场</strong>占<strong>中区 6–12 排</strong>（不湿身视野全），看大白鲸吐泡泡跳水中芭蕾，顺便吹空调歇腿 40 分钟！出来逛相邻的<strong>北极熊馆 &amp; 企鹅馆</strong>。</p>
+              <div class="tl-note">🧥 <strong>加分细节：</strong>企鹅馆冷气常年极足，进门前顺手把防风外套递给她披上！</div>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">15:20 – 16:45</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🐬 补看海豚剧场 / 湖畔巡游 → 英雄岛轻松拍照</h4>
+                <div class="jump-group">
+                  <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="9">🗺️ 横琴海畔</button>
+                  <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="10">🗺️ 英雄岛</button>
+                </div>
+              </div>
+              <p>若中午没赶上海豚剧场，15:20 从企鹅馆沿湖走过去仅约 6 分钟刚好卡 <strong>15:30 下午场</strong>（避开前 4 排溅水区）；已看过就在湖边悠闲看<strong>水上飞人 / 花车巡游</strong>。接着逛色彩缤纷的<strong>英雄岛</strong>（水獭之家、鳐鱼池、买造型雪糕拍照）。</p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">16:45 – 18:35</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🦭 海象岛 → 错峰热乎晚餐 → 18:00 爆笑海狮剧场</h4>
+                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="11">🗺️ 看海狮剧场</button>
+              </div>
+              <p>逛<strong>海象岛</strong>（12 月跳过极易湿透的「超级激流」）→ <strong>17:00–17:45 在海象餐厅/港澳餐厅错峰吃热乎晚饭</strong>彻底回血 → <strong>18:00 看海狮剧场尾场</strong>（情景喜剧笑点极密！）。结束后顺路去「梦幻海洋」拍亮灯旋转木马浪漫夜照。</p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">19:15 – 20:20</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🎆 19:15 海洋夜光大巡游 → 20:00 蔚蓝奇迹烟花+无人机秀</h4>
+                <div class="jump-group">
+                  <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="12">🗺️ 夜光巡游</button>
+                  <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="13">🗺️ 烟花视角扇形</button>
+                </div>
+              </div>
+              <p>19:15 在海洋大街南侧沿湖主干道欣赏发光花车巡游（约 20 分钟）。<strong>19:35 一结束立刻挪到横琴海东岸（海洋大街正前方，面朝正西直对鲸鲨雕像），离前排栏杆退后 3–5 米</strong>占黄金视角，静候 20:00 烟花 + 无人机 + 水幕 + 音乐压轴大秀！（入园记得在小程序再确认一次当日公告。）</p>
+            </div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-time">20:20 – 21:20</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🚕 错峰等 10 分钟打车回横琴镇 + 生蚝鸡煲宵夜</h4>
+                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="5">🗺️ 看横琴镇</button>
+              </div>
+              <p>20:20 散场别跟着大部队硬挤出口，在湖边拍拍照等 10 分钟再出去叫车。打车 8 分钟回横琴镇酒店办入住放脚，饿了去宝兴路吃顿热腾腾<strong>横琴生蚝鸡煲 / 牛肉粿条 / 广式糖水</strong>！</p>
+            </div>
+          </div>
+
+          <!-- Show schedule cheat sheet -->
+          <div class="sub-section-head">
+            <h4>🎭 长隆 12 月淡季演出时间速查表（参考，以当日「长隆旅游」小程序为准）</h4>
+          </div>
+          <div class="table-scroll">
+            <table class="show-table" id="cl-show-table">
+              <thead>
+                <tr>
+                  <th>演出项目</th>
+                  <th>所在区</th>
+                  <th>淡季常规场次</th>
+                  <th>黄金选座建议</th>
+                  <th>本行程建议</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="fallback-box">
+            <strong>⚓ 如果周一买的是 <code>10:00 → 10:50</code>「桂山岛 → 香洲港」：</strong>
+            只需提前 20 分钟（<strong>09:15</strong> 退房、<strong>09:20</strong> 递防晕片），10:50 下船香洲港（若把大箱子寄在周六香洲酒店正好 5 分钟顺路取箱），打车约 40–45 分钟，同样 <strong>11:45–12:00</strong> 稳稳进长隆！
+          </div>
+        </article>
+
+        <!-- DAY 4 -->
+        <article class="day-block" id="tl-day4">
+          <div class="day-block-head">
+            <div>
+              <h3>📅 Day 4｜周二 12月15日：睡到自然醒早茶 → 从容飞回上海</h3>
+              <p class="day-sub">天气参考：多云（16–21℃），全程零赶路，舒舒服服收尾</p>
+            </div>
+            <span class="pill pill-mint">✈️ 建议 15:00–17:00 返程航班</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">09:30 – 12:00</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🍵 自然醒 + 横琴镇广式早茶</h4>
+                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="5">🗺️ 地图看横琴镇</button>
+              </div>
+              <p>睡到自然醒收拾退房，慢悠悠喝一顿虾饺、红米肠、凤爪、艇仔粥早茶，聊聊这两天最好玩的瞬间，为初次见面收一个松弛温柔的尾。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">起飞前 2.5 小时</div>
+            <div class="tl-body">
+              <div class="tl-title-row">
+                <h4>🚕 / 🚄 前往珠海金湾机场 T1（二选一）</h4>
+                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="0">🗺️ 地图看机场</button>
+              </div>
+              <p>
+                <strong>最省脑：</strong>酒店门口直接打车去机场，约 60 km / 59 分钟，拎箱子零换乘。<br />
+                <strong>最省钱防堵：</strong>打车 5 分钟到「珠海长隆站」，乘<strong>珠机城际约 25 分钟</strong>直达「珠海机场站」（提前在 12306 查好班次）。
+              </p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 2: GUISHAN ISLAND 12-STEP REAL MAP                  -->
+    <!-- ========================================================= -->
+    <section class="panel" id="panel-guishan">
       <div class="map-workspace">
         <div class="card map-card">
           <div class="card-head">
             <div class="head-title-row">
-              <h2>🏝️ 桂山岛 · 11步真实交互详图</h2>
+              <h2>🏝️ 桂山岛 · 12步真实交互详图（含已订里苑🏡）</h2>
               <span class="coord-pill" id="gs-coord-mode">GCJ-02 实测纠偏</span>
             </div>
 
-            <!-- 底图切换 + 工具 -->
             <div class="toolbar">
               <div class="seg-group" role="group" aria-label="桂山岛底图切换">
                 <button type="button" class="seg-btn active" data-map="gs" data-mode="amap_road">🗺️ 高德街道</button>
@@ -92,18 +508,16 @@
               </div>
             </div>
 
-            <!-- 路线筛选 + 图例 -->
             <div class="sub-toolbar">
               <div class="filter-row" role="group" aria-label="桂山岛路线筛选">
-                <button type="button" class="chip active" data-gs-filter="all">全部11步</button>
+                <button type="button" class="chip active" data-gs-filter="all">全部12步</button>
                 <button type="button" class="chip" data-gs-filter="east"><i class="dot" style="background:#f97316"></i>东线观光车</button>
                 <button type="button" class="chip" data-gs-filter="north"><i class="dot" style="background:#10b981"></i>朝北(出码头往左)</button>
                 <button type="button" class="chip" data-gs-filter="south"><i class="dot" style="background:#f43f5e"></i>朝南(出码头往右)</button>
               </div>
-              <div class="legend-inline">
-                <span><i class="line-swatch dashed" style="border-color:#f97316"></i>观光车</span>
-                <span><i class="line-swatch" style="background:#10b981"></i>北线步行</span>
-                <span><i class="line-swatch" style="background:#f43f5e"></i>南线步行</span>
+              <div class="quick-pin-row">
+                <button type="button" class="chip chip-hotel" id="btnJumpHotel">🏡 里苑·中桂岛</button>
+                <button type="button" class="chip chip-fw" id="btnJumpSunset">🌅 17:43 日落灯塔</button>
               </div>
             </div>
           </div>
@@ -119,7 +533,6 @@
           <div class="step-strip" id="gs-step-strip" aria-label="桂山岛步骤快选"></div>
         </div>
 
-        <!-- Right Detail Guide Card -->
         <aside class="card guide-card">
           <div class="guide-panel">
             <div class="step-header-meta">
@@ -140,7 +553,7 @@
               <span id="gs-play"></span>
             </div>
             <div class="info-box box-tip">
-              <strong>💡 避坑 & 贴心提醒</strong>
+              <strong>💡 避坑 &amp; 贴心提醒</strong>
               <span id="gs-tip"></span>
             </div>
 
@@ -156,8 +569,8 @@
             </div>
 
             <div class="mantra-banner">
-              <strong>🧭 桂山岛防迷路口诀（已核实真实方位）：</strong><br />
-              记住唯一原点<strong>①桂山码头</strong>，出码头<strong>面向岛内（朝东）</strong>：上午东线坐观光车；下午步行先往<strong>左手边（朝北）</strong>逛爱民路→文天祥广场→一湾沙滩→一号堤网红灯塔；回码头再往<strong>右手边（朝南）</strong>走桂山舰纪念公园悬崖栈道！
+              <strong>🧭 桂山岛防迷路口诀（周日日落→周一日出）：</strong><br />
+              出<strong>①桂山码头面向岛内（朝东）</strong>：上午东线坐观光车看海豚湾；下午从<strong>🏡②里苑（爱民路16号）</strong>出门顺坡逛爱民路→咖啡馆→一湾沙滩；<strong>16:00 趁天亮先往南（往右）</strong>走⑨桂山舰公园；<strong>16:55 回码头往北（往左）</strong>走⑩一号堤网红灯塔守 <strong>17:43 日落</strong>！
             </div>
           </div>
         </aside>
@@ -165,14 +578,14 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- PANEL 2: CHIMELONG OCEAN KINGDOM 14-STEP REAL MAP         -->
+    <!-- PANEL 3: CHIMELONG OCEAN KINGDOM 14-STEP REAL MAP         -->
     <!-- ========================================================= -->
     <section class="panel" id="panel-chimelong">
       <div class="map-workspace">
         <div class="card map-card">
           <div class="card-head">
             <div class="head-title-row">
-              <h2>🐋 长隆海洋王国 · 14步实测精准详图</h2>
+              <h2>🐋 长隆海洋王国 · 14步实测精准详图（周一淡季版）</h2>
               <span class="coord-pill" id="cl-coord-mode">GCJ-02 实测纠偏</span>
             </div>
 
@@ -196,9 +609,9 @@
 
             <div class="sub-toolbar">
               <div class="legend-inline">
-                <span><i class="line-swatch dashed" style="border-color:#f43f5e"></i>逆时针一圈不回头</span>
+                <span><i class="line-swatch dashed" style="border-color:#f43f5e"></i>11:50–20:20 逆时针线</span>
                 <span><i class="dot" style="background:#fb7185"></i>20:00 烟花朝西视角扇形</span>
-                <span>🍽️ 含 4 处顺路餐厅标注</span>
+                <span>🍽️ 含 4 处餐厅</span>
               </div>
               <button type="button" class="chip chip-fw" id="btnJumpFirework">🎆 直看 20:00 烟花机位</button>
             </div>
@@ -235,7 +648,7 @@
               <span id="cl-play"></span>
             </div>
             <div class="info-box box-tip">
-              <strong>💡 避坑 & 贴心提醒</strong>
+              <strong>💡 避坑 &amp; 贴心提醒</strong>
               <span id="cl-tip"></span>
             </div>
 
@@ -251,8 +664,8 @@
             </div>
 
             <div class="mantra-banner">
-              <strong>🧭 长隆防迷路口诀（东进西望）：</strong><br />
-              从正东<strong>①海洋大街</strong>穿过 LED 天幕，看到中心大湖<strong>横琴海</strong>立刻<strong>往右转（朝北）</strong>！全程保持<strong>大湖在左手边</strong>逆时针绕行，正西顶端是巨型鲸鲨馆，刚好傍晚绕回东岸占 20:00 烟花 C 位！
+              <strong>🧭 长隆防迷路口诀（周一淡季 8.5h 高效版）：</strong><br />
+              从正东<strong>①海洋大街</strong>穿过天幕，见中心大湖<strong>横琴海</strong>立刻<strong>右转（朝北）</strong>！全程保持<strong>大湖在左手边</strong>逆时针绕行，正西顶端是巨型鲸鲨馆；重点卡好 <strong>14:00 白鲸、12:00/15:30 海豚、18:00 海狮、19:15 巡游、20:00 烟花</strong>！
             </div>
           </div>
         </aside>
@@ -260,13 +673,13 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- PANEL 3: 4-DAY CLOCKWISE OVERVIEW LOOP                    -->
+    <!-- PANEL 4: 4-DAY CLOCKWISE OVERVIEW LOOP                    -->
     <!-- ========================================================= -->
     <section class="panel" id="panel-overview">
       <div class="card map-card">
         <div class="card-head">
           <div class="head-title-row">
-            <h2>🗺️ 珠海 4天3晚 · 顺时针真实大闭环（A → F）</h2>
+            <h2>🗺️ 珠海 4天3晚 · 顺时针真实大闭环（香洲去 → 九洲回）</h2>
             <span class="coord-pill" id="ov-coord-mode">GCJ-02 实测纠偏</span>
           </div>
 
@@ -315,252 +728,25 @@
 
       <div class="day-cards">
         <button type="button" class="day-mini" data-goto-day="day1">
-          <span class="kicker" style="background:#ffedd5;color:#c2410c;">DAY 1 · 周六 12/12</span>
-          <h3>✈️ 15:30落地 → 夜航登岛</h3>
-          <p>轻装不托运，打车约1小时到香洲港与她碰头吃简餐，18:30夜航上桂山岛入住。</p>
+          <span class="kicker" style="background:#fef3c7;color:#b45309;">DAY 1 · 周六 12/12（草案）</span>
+          <h3>🐚 15:30落地 → 日月贝夜景</h3>
+          <p>不赶夜船超从容！暂定住扬名广场/日月贝旁，含雨天与北山大院 3 套草案等她挑。</p>
         </button>
-        <button type="button" class="day-mini" data-jump-tab="guishan" data-jump-idx="2">
-          <span class="kicker" style="background:#fee2e2;color:#b91c1c;">DAY 2 · 周日 12/13</span>
-          <h3>🌅 06:56日出 + 环岛 → 横琴</h3>
-          <p>早起观光车追东侧日出，补觉后东线环岛+北线灯塔+南线栈道，17:15直达船赴横琴镇。</p>
+        <button type="button" class="day-mini" data-jump-tab="guishan" data-jump-idx="1">
+          <span class="kicker" style="background:#fee2e2;color:#b91c1c;">DAY 2 · 周日 12/13（已订里苑）</span>
+          <h3>🏝️ 09:00登岛 + 17:43灯塔日落</h3>
+          <p>「新海滨」1楼普通舱登岛，东线观光车 + 住里苑拍照 + 爱民路/公园/一号堤守日落。</p>
         </button>
         <button type="button" class="day-mini" data-jump-tab="chimelong" data-jump-idx="0">
           <span class="kicker" style="background:#e0f2fe;color:#0369a1;">DAY 3 · 周一 12/14</span>
-          <h3>🐋 错峰畅玩长隆海洋王国</h3>
-          <p>工作日人少不排队！逆时针绕湖不走回头路，打卡鲸鲨馆、白鲸剧场与20:00烟花秀。</p>
+          <h3>🎆 06:56日出 → 九洲港 → 长隆</h3>
+          <p>「海尧JZ」10:20回九洲港(45分)，11:50入园淡季通刷三大剧场 + 20:00烟花无人机！</p>
         </button>
         <button type="button" class="day-mini" data-goto-day="day4">
           <span class="kicker" style="background:#d1fae5;color:#047857;">DAY 4 · 周二 12/15</span>
           <h3>🍵 自然醒早茶 → 从容飞沪</h3>
-          <p>横琴镇慢吃广式早茶，选15:00–17:00航班，乘珠机城际25分钟或打车直达机场。</p>
+          <p>横琴镇慢吃广式早茶，选 15:00–17:00 航班，珠机城际 25 分钟或打车 59 分钟去机场。</p>
         </button>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- PANEL 4: 4-DAY DETAILED TIMELINE                          -->
-    <!-- ========================================================= -->
-    <section class="panel" id="panel-timeline">
-      <div class="timeline-grid">
-
-        <!-- DAY 1 -->
-        <article class="day-block" id="tl-day1">
-          <div class="day-block-head">
-            <h3>📅 Day 1｜周六 12月12日：15:30 落地衔接 → 18:30 夜航上岛</h3>
-            <span class="pill pill-rose">🏠 住：桂山岛民宿</span>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">15:30 – 16:00</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>✈️ 落地珠海金湾机场，丝滑出站</h4>
-                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="0">🗺️ 地图看位置</button>
-              </div>
-              <p><strong>强烈建议不托运行李</strong>（20寸登机箱+背包带上飞机），下机顺着「网约车」指示牌直奔上车点，省出 15–20 分钟宝贵缓冲。</p>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">16:00 – 17:10</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>🚕 打车直奔香洲港客运站</h4>
-                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="1">🗺️ 地图看位置</button>
-              </div>
-              <p>全程约 50.3 公里，正常车程 59 分钟，留出 10 分钟周六傍晚微堵余量。</p>
-              <div class="tl-note">🛡️ 延误兜底：万一航班大延误、17:15 还没坐上离开机场的车，别硬赶晚班船，直接改住香洲市区（周六岛上民宿务必订当天可免费取消的），周日 08:40/09:00 早船上岛。</div>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">17:15 – 18:05</div>
-            <div class="tl-body">
-              <h4>☕ 香洲港周边碰头 + 清淡简餐</h4>
-              <p>约她 17:15–17:20 在码头汇合，先买杯热饮、吃点清淡简餐垫肚子（别吃太饱太油，防晕船）。</p>
-              <div class="tl-note">💊 关键贴心动作：<strong>17:50 左右</strong>（开船前约 40 分钟）递一颗低嗜睡防晕船咀嚼片给她！</div>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">18:10 – 19:20</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>⛴️ 18:30 晚班船夜航赴桂山岛</h4>
-                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="0">🗺️ 地图看码头</button>
-              </div>
-              <p>提前 20 分钟刷身份证安检检票（通常提前 10–15 分钟停检）。登船尽量挑<strong>船舱中后部靠中间或靠窗</strong>，比船头稳很多。</p>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">19:20 – 22:00</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>🦞 靠岸接驳入住 + 码头海鲜晚餐</h4>
-                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="1">🗺️ 地图看海鲜街</button>
-              </div>
-              <p>提前加好民宿老板微信报上 19:20 到岸时间，很多民宿有免费电瓶车码头接送。放完行李在海鲜街吃顿现做海鲜，海边吹风散步，早点休息蓄力看日出。</p>
-            </div>
-          </div>
-        </article>
-
-        <!-- DAY 2 -->
-        <article class="day-block" id="tl-day2">
-          <div class="day-block-head">
-            <h3>📅 Day 2｜周日 12月13日：06:56 追日出 + 全岛慢游 → 17:15 直达横琴</h3>
-            <span class="pill pill-sky">🏠 住：横琴镇高性价比酒店</span>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">06:20 – 08:30</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>🌅 东侧北山高地 / 桂山水库观景台追日出</h4>
-                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="2">🗺️ 地图看日出点</button>
-              </div>
-              <p>当日日出约 <strong>06:56</strong>（06:30 天亮）。前一晚让民宿老板帮忙约早班观光车，直接送东侧朝东高点看海上日出。清晨山风大，套上厚防风外套！</p>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">08:30 – 10:00</div>
-            <div class="tl-body">
-              <h4>🥐 早餐 + 回笼觉 + 前台寄存行李</h4>
-              <p>看完日出回民宿吃早饭、补半小时觉，收拾好行李免费寄存在民宿前台，轻装逛岛。</p>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">10:00 – 12:30</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>🚌 东线观光车轻松环岛 + 午餐</h4>
-                <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="4">🗺️ 地图看海豚湾</button>
-              </div>
-              <p>码头对面坐岛内观光车（环岛约30元/人，招手停单程约5元/人），打卡北山路蓝色环岛公路与<strong>东北海岸海豚湾沙滩（十三湾）</strong>。中午回码头附近吃海鲜或港式茶餐厅。</p>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">13:30 – 16:30</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>📸 步行慢逛（已修正真实左右方位，先北后南零折返）</h4>
-                <div class="jump-group">
-                  <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="5">🗺️ 北线灯塔</button>
-                  <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="9">🗺️ 南线公园</button>
-                </div>
-              </div>
-              <p>
-                <strong>出码头面向岛内（朝东）先往左（朝北）：</strong>⑥爱民路通海斜坡 → ⑦文天祥广场 &amp; 半山海景咖啡馆发呆聊天 → ⑧一湾沙滩 → ⑨一号堤防波堤打卡网红桂山灯塔。<br />
-                <strong>回码头再往右（朝南）：</strong>⑩桂山舰纪念公园 &amp; 悬崖礁石木栈道。16:20 准时往北走回民宿取行李！
-              </p>
-              <div class="tl-note">⚠️ 认准防波堤上的⑨网红桂山灯塔，别走错去南侧山顶树林里的 57m 海事导航灯塔（已在地图标 ⚠️ 提醒）。</div>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">17:15 – 18:30</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>⛴️ 直达横琴码头 → 10分钟打车入住横琴镇</h4>
-                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="3">🗺️ 地图看横琴码头</button>
-              </div>
-              <p>16:45 吃防晕船咀嚼片，乘 17:15 直达横琴码头船班（50分钟，省去回市区绕路1小时）。下船打车 3.2 公里（10分钟）入住横琴镇中端连锁酒店，晚上吃生蚝火锅或粤菜大排档。</p>
-            </div>
-          </div>
-        </article>
-
-        <!-- DAY 3 -->
-        <article class="day-block" id="tl-day3">
-          <div class="day-block-head">
-            <h3>📅 Day 3｜周一 12月14日：错峰畅玩长隆海洋王国 + 20:00 压轴烟花</h3>
-            <span class="pill pill-sky">🏠 续住：横琴镇酒店</span>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">09:45 – 11:15</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>🐬 正东入园立刻右转（朝北）→ 海豚湾</h4>
-                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="1">🗺️ 地图看5D影院</button>
-              </div>
-              <p>打开「长隆旅游」小程序核对当天演出表。穿过天幕右转第一站刷 <strong>5D城堡影院</strong>（几乎免排队），接着看中华白海豚与海豚剧场。</p>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">11:15 – 12:15</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>🦜 雨林飞翔：海牛馆 + 鹦鹉过山车</h4>
-                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="3">🗺️ 地图看海牛馆</button>
-              </div>
-              <p>逛治愈的巨型海牛馆；敢玩刺激的冲鹦鹉过山车，怕晕眩直接跳过留体力。</p>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">12:15 – 14:00</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>🐋 海洋奇观（正西顶端）：鲸鲨馆 + 海底互动船 + 午餐</h4>
-                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="5">🗺️ 地图看鲸鲨馆</button>
-              </div>
-              <p>全园最高光！走弧形海底隧道、在 39.6 米巨型亚克力屏前拍剪影大片，坐海底互动船，在海底餐厅或雨林餐厅午餐休整。</p>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">14:00 – 16:00</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>❄️ 极地探险：白鲸剧场 + 北极熊馆 + 企鹅馆</h4>
-                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="7">🗺️ 地图看白鲸剧场</button>
-              </div>
-              <p>提前 15 分钟进白鲸剧场占中后排好视野（常见场次 14:30），看完逛北极熊与企鹅馆（馆内冷气足，套外套）。</p>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">16:00 – 18:30</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>🦭 英雄岛 → 海象山海狮剧场</h4>
-                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="11">🗺️ 地图看海狮剧场</button>
-              </div>
-              <p>顺湖往回走，路过湖边可看水上飞人/花车巡游；英雄岛轻松拍照，海象山看笑点密集的海狮剧场（冬天慎玩易湿身的超级激流）。</p>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">18:30 – 20:40</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>🎆 晚餐 → 19:15 夜光巡游 → 20:00 蔚蓝奇迹烟花秀</h4>
-                <button type="button" class="jump-link" data-jump-tab="chimelong" data-jump-idx="13">🗺️ 看烟花视角扇形</button>
-              </div>
-              <p>周一完美避开 12/7–12/13 无人机停演窗口（入园再核对一次公告）。19:15 沿湖看夜光巡游，随后在横琴海东岸正朝西直对鲸鲨馆的湖岸退后 3–5 米占机位看烟花。散场慢等 10 分钟错峰打车回酒店吃宵夜。</p>
-            </div>
-          </div>
-        </article>
-
-        <!-- DAY 4 -->
-        <article class="day-block" id="tl-day4">
-          <div class="day-block-head">
-            <h3>📅 Day 4｜周二 12月15日：睡到自然醒早茶 → 从容飞回上海</h3>
-            <span class="pill pill-mint">✈️ 建议 15:00–17:00 返程航班</span>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">09:30 – 12:00</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>🍵 自然醒 + 横琴镇广式早茶</h4>
-                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="4">🗺️ 地图看横琴镇</button>
-              </div>
-              <p>完全不赶时间，慢悠悠退房喝顿虾饺烧麦早茶，为这趟初次见面收一个舒服松弛的尾。</p>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-time">起飞前 2.5 小时</div>
-            <div class="tl-body">
-              <div class="tl-title-row">
-                <h4>🚕 / 🚄 前往珠海金湾机场（二选一）</h4>
-                <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="5">🗺️ 地图看长隆站</button>
-              </div>
-              <p>
-                <strong>最省脑：</strong>酒店门口直接打车去机场，60.2 公里约 59 分钟，拎箱子零换乘。<br />
-                <strong>最省钱防堵：</strong>打车 5 分钟到「珠海长隆站」，乘珠机城际约 25 分钟直达「珠海机场站」（提前在 12306 查好班次）。
-              </p>
-            </div>
-          </div>
-        </article>
-
       </div>
     </section>
 
@@ -570,12 +756,12 @@
     <section class="panel" id="panel-checklist">
       <div class="progress-wrap">
         <div class="progress-copy">
-          <strong>🎒 出发前核对进度</strong>
+          <strong>🎒 出发前核对进度（v3 最终船班版）</strong>
           <span>勾选状态自动保存在本地浏览器</span>
         </div>
         <div class="bar-bg"><div class="bar-fill" id="checkBar"></div></div>
         <div class="progress-meta">
-          <strong id="checkPct">0/13 (0%)</strong>
+          <strong id="checkPct">0/15 (0%)</strong>
           <button type="button" class="btn btn-soft btn-xs" id="btnResetChecklist">重置勾选</button>
         </div>
       </div>
@@ -584,7 +770,7 @@
     </section>
 
     <footer class="site-footer">
-      坐标来源：OpenStreetMap 实测 WGS-84（高德底图已自动执行 GCJ-02 精确纠偏） · 船班/演出时间请以出行当日「香洲港」「长隆旅游」小程序为准 · 祝你们玩得超开心 💙
+      v3.0 实操详版（2026-12-10 更新） · 核心地标基于 OpenStreetMap WGS-84 并自动执行高德 GCJ-02 纠偏 · 船班/演出时间以出行当日「香洲港」「长隆旅游」小程序为准 · 祝你们初次见面甜甜蜜蜜 💙
     </footer>
   </div>
 

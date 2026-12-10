@@ -55,26 +55,28 @@ function sampleArcLatLngs(p1, p2, bend = 0.14, samples = 20) {
   return out;
 }
 
-function getGsColor(group) {
-  if (group === 'east') return '#f97316';
-  if (group === 'north') return '#10b981';
-  if (group === 'south') return '#f43f5e';
+function getGsColor(item) {
+  if (item.isHotel) return '#d97706';
+  if (item.group === 'east') return '#f97316';
+  if (item.group === 'north') return '#10b981';
+  if (item.group === 'south') return '#f43f5e';
   return '#0284c7';
 }
 
-// 离线等比例 SVG 标签微调，防止真实坐标靠得很近的点位文字重叠
+// 桂山岛 12 步离线等比例 SVG 标签微调，防止相邻真实坐标文字重叠
 const GS_LABEL_OFFSET = {
-  1: { dx: 18, dy: 6, anchor: 'start' },
-  2: { dx: 18, dy: 16, anchor: 'start' },
-  3: { dx: 0, dy: -24, anchor: 'middle' },
-  4: { dx: 16, dy: -12, anchor: 'start' },
-  5: { dx: 0, dy: -24, anchor: 'middle' },
-  6: { dx: 18, dy: -2, anchor: 'start' },
-  7: { dx: 0, dy: -23, anchor: 'middle' },
+  1: { dx: 18, dy: 4, anchor: 'start' },
+  2: { dx: 20, dy: 2, anchor: 'start' },
+  3: { dx: 16, dy: -12, anchor: 'start' },
+  4: { dx: 0, dy: -24, anchor: 'middle' },
+  5: { dx: 18, dy: 20, anchor: 'start' },
+  6: { dx: -16, dy: -2, anchor: 'end' },
+  7: { dx: 0, dy: -24, anchor: 'middle' },
   8: { dx: -16, dy: -18, anchor: 'end' },
-  9: { dx: -18, dy: -4, anchor: 'end' },
-  10: { dx: 16, dy: 5, anchor: 'start' },
-  11: { dx: -16, dy: 24, anchor: 'end' },
+  9: { dx: 16, dy: 6, anchor: 'start' },
+  10: { dx: -18, dy: -4, anchor: 'end' },
+  11: { dx: 0, dy: -24, anchor: 'middle' },
+  12: { dx: -16, dy: 26, anchor: 'end' },
 };
 
 const CL_LABEL_OFFSET = {
@@ -94,13 +96,14 @@ const CL_LABEL_OFFSET = {
   14: { dx: 16, dy: 18, anchor: 'start' },
 };
 
+// A(机场) -> B(日月贝) -> C(香洲港) -> D(桂山岛) -> E(九洲港) -> F(长隆/横琴) -> A(机场)
 const OV_ARC_CONFIG = [
-  { bend: -0.15, color: '#f97316', short: '🚕 50.3km · 59分' },
-  { bend: -0.18, color: '#0284c7', short: '⛴️ 18:30夜航 · 50分' },
-  { bend: 0.14, color: '#f43f5e', short: '⛴️ 17:15直达横琴' },
-  { bend: -0.08, color: '#7c3aed', short: '🚕 3.2km · 10分' },
-  { bend: 0.08, color: '#10b981', short: '🚕 约8分' },
-  { bend: 0.16, color: '#2563eb', short: '🚄 城际25分 / 打车59分' },
+  { bend: -0.15, color: '#f97316', short: '🚕 约50km · 55分' },
+  { bend: -0.1, color: '#ec4899', short: '🚕 5–8分钟' },
+  { bend: -0.18, color: '#0284c7', short: '⛴️ 周日09:00新海滨' },
+  { bend: 0.14, color: '#7c3aed', short: '⛴️ 周一10:20海尧JZ(45分)' },
+  { bend: 0.12, color: '#10b981', short: '🚕 打车30–35分' },
+  { bend: 0.18, color: '#2563eb', short: '🚄 城际25分 / 打车59分' },
 ];
 
 export const BASE_MODE_META = {
@@ -137,12 +140,11 @@ export class TripMapController {
     this.markerGroup = null;
     this.userGroup = null;
 
-    this.userGeo = null; // { lat, lng, accuracy }
+    this.userGeo = null;
     this.tileLoadedCount = 0;
     this.tileErrorCount = 0;
     this.hasFittedOnce = false;
 
-    // 始终先渲染一份等比例离线 SVG（确保打印/PDF 或切换离线模式立即可用）
     this.renderOfflineSvg();
     this.applyContainerModeClass();
   }
@@ -359,7 +361,7 @@ export class TripMapController {
 
   isStepDimmed(item) {
     if (this.kind !== 'gs' || this.filter === 'all') return false;
-    if (item.id === 1) return false; // 始终保留原点码头方便对照左右方向
+    if (item.id === 1 || item.isHotel) return false; // 始终保留原点码头与已订里苑方便对照方向
     return item.group !== this.filter;
   }
 
@@ -373,8 +375,8 @@ export class TripMapController {
         ? Math.max(this.map.getZoom(), 17)
         : this.kind === 'gs'
           ? Math.max(this.map.getZoom(), 15)
-          : idx >= 3
-            ? 13
+          : idx === 1 || idx === 2 || idx === 4
+            ? 12
             : 11;
     this.map.flyTo(pt, targetZoom, { duration: 0.45, easeLinearity: 0.35 });
   }
@@ -403,7 +405,7 @@ export class TripMapController {
     }
     const coordMode = this.getLayerCoordMode();
     const matched = this.items
-      .filter((it) => it.id === 1 || it.group === this.filter)
+      .filter((it) => it.id === 1 || it.isHotel || it.group === this.filter)
       .map((it) => toLayerLatLng(it.lat, it.lng, coordMode));
     if (matched.length >= 2) {
       this.map.fitBounds(window.L.latLngBounds(matched), { padding: [52, 52], maxZoom: 16, animate: true });
@@ -512,7 +514,6 @@ export class TripMapController {
 
     // 1. 路线折线
     if (this.kind === 'gs') {
-      // 真实地形海岸线极淡参考轮廓（在线瓦片弱网时也能看出岛形）
       if (this.polygon) {
         L.polygon(
           this.polygon.map(([lat, lng]) => toLayerLatLng(lat, lng, coordMode)),
@@ -527,17 +528,13 @@ export class TripMapController {
         ).addTo(this.routeGroup);
       }
 
-      const eastIds = [1, 3, 4, 5, 1];
-      const northIds = [1, 2, 6, 7, 8, 9, 1];
-      const southIds = [1, 10, 11];
-
       const drawGsLine = (ids, color, groupKey, dashed) => {
         const pts = ids.map(byId).filter(Boolean).map(ptOf);
         const isMuted = this.filter !== 'all' && this.filter !== groupKey;
         L.polyline(pts, {
           color,
-          weight: isMuted ? 2.5 : 4.5,
-          opacity: isMuted ? 0.18 : 0.85,
+          weight: isMuted ? 2.5 : 4.2,
+          opacity: isMuted ? 0.18 : 0.84,
           dashArray: dashed ? '10 7' : undefined,
           lineCap: 'round',
           lineJoin: 'round',
@@ -545,11 +542,15 @@ export class TripMapController {
         }).addTo(this.routeGroup);
       };
 
-      drawGsLine(eastIds, '#f97316', 'east', true);
-      drawGsLine(northIds, '#10b981', 'north', false);
-      drawGsLine(southIds, '#f43f5e', 'south', false);
+      // 东线观光车（1→3→4→5）+ 周一早班日出车（2→11）
+      drawGsLine([1, 3, 4, 5], '#f97316', 'east', true);
+      drawGsLine([2, 11], '#f97316', 'east', true);
+      // 北线步行（1→5→2→6→7→8→1→10）
+      drawGsLine([1, 5, 2, 6, 7, 8, 1], '#10b981', 'north', false);
+      drawGsLine([1, 10], '#10b981', 'north', false);
+      // 南线步行（1→9→10，日落前趁天亮走）
+      drawGsLine([1, 9], '#f43f5e', 'south', false);
     } else if (this.kind === 'cl') {
-      // 横琴海淡淡轮廓
       if (this.polygon) {
         L.polygon(
           this.polygon.map(([lat, lng]) => toLayerLatLng(lat, lng, coordMode)),
@@ -564,7 +565,6 @@ export class TripMapController {
         ).addTo(this.routeGroup);
       }
 
-      // 逆时针全园闭环
       const ringPts = [...this.items, this.items[0]].map(ptOf);
       L.polyline(ringPts, {
         color: '#f43f5e',
@@ -576,7 +576,6 @@ export class TripMapController {
         interactive: false,
       }).addTo(this.routeGroup);
 
-      // 20:00 蔚蓝奇迹烟花秀最佳朝向扇形（从 Step 14 朝西偏南 260° 直望鲸鲨雕塑）
       const fwStep = this.items[13];
       if (fwStep) {
         const isFwActive = this.activeIdx === 13;
@@ -604,7 +603,6 @@ export class TripMapController {
         }
       }
     } else if (this.kind === 'ov') {
-      // 顺时针 6 段弧线 A->B->C->D->E->F->A
       for (let i = 0; i < this.items.length; i += 1) {
         const cur = this.items[i];
         const next = this.items[(i + 1) % this.items.length];
@@ -615,14 +613,14 @@ export class TripMapController {
         L.polyline(arc, {
           color: cfg.color,
           weight: isAct ? 5.5 : 3.5,
-          opacity: isAct ? 0.96 : 0.65,
+          opacity: isAct ? 0.96 : 0.68,
           dashArray: cur.nextMode === 'ferry' ? '10 7' : isAct ? '12 6' : undefined,
           className: isAct ? 'leaflet-dash-flow' : '',
           interactive: false,
         }).addTo(this.routeGroup);
 
-        // 长距离跨海/跨区路段标出中点芯片（避免 D/E/F 极近点在全景缩放时重叠）
-        if (i <= 2 || i === 5 || isAct) {
+        // 长距离段显示中点芯片（跳过极短 B->C 除非激活）
+        if (i !== 1 || isAct) {
           const mid = arc[Math.floor(arc.length / 2)];
           L.marker(mid, {
             interactive: false,
@@ -636,7 +634,7 @@ export class TripMapController {
       }
     }
 
-    // 2. 当前选中站 -> 下一站高亮动态连线 + 实时距离耗时芯片（gs / cl）
+    // 2. 当前选中站 -> 下一站高亮动态连线 + 距离耗时芯片（gs / cl）
     if (this.kind === 'gs' || this.kind === 'cl') {
       const cur = this.items[this.activeIdx];
       const next = this.items[this.activeIdx + 1];
@@ -694,7 +692,7 @@ export class TripMapController {
       }
     }
 
-    // 4. 主步骤自定义 HTML 编号标记（完全不用默认 PNG，避免 404）
+    // 4. 主步骤自定义 HTML 编号标记（禁用默认 PNG 杜绝 404）
     this.items.forEach((item, idx) => {
       const isAct = idx === this.activeIdx;
       const isDim = this.isStepDimmed(item);
@@ -706,7 +704,7 @@ export class TripMapController {
             ${isAct ? '<span class="pin-pulse"></span>' : ''}
             <span class="ov-pin-badge">${escapeHtml(item.code)}</span>
             <span class="ov-pin-emoji">${escapeHtml(item.emoji)}</span>
-            <span class="ov-pin-label">${escapeHtml(item.name.replace(/（.*?）/g, ''))}</span>
+            <span class="ov-pin-label">${escapeHtml(item.name.replace(/（.*?）/g, '').replace(/\(.*?\)/g, ''))}</span>
           </div>
         `;
         const marker = L.marker(pt, {
@@ -722,17 +720,18 @@ export class TripMapController {
         return;
       }
 
-      const color = this.kind === 'gs' ? getGsColor(item.group) : item.zoneColor || '#0284c7';
+      const color = this.kind === 'gs' ? getGsColor(item) : item.zoneColor || '#0284c7';
       const label = item.shortName || item.title;
+      const numText = item.isHotel ? '🏡' : String(item.id);
       const html = `
-        <div class="step-pin${isAct ? ' is-active' : ''}${isDim ? ' is-dimmed' : ''}" style="--pin-color:${escapeHtml(color)}">
+        <div class="step-pin${isAct ? ' is-active' : ''}${isDim ? ' is-dimmed' : ''}${item.isHotel ? ' is-hotel' : ''}" style="--pin-color:${escapeHtml(color)}">
           ${isAct ? '<span class="pin-pulse"></span>' : ''}
-          <span class="step-pin-num">${escapeHtml(item.id)}</span>
+          <span class="step-pin-num">${escapeHtml(numText)}</span>
           <span class="step-pin-name">${escapeHtml(label)}</span>
         </div>
       `;
       const marker = L.marker(pt, {
-        zIndexOffset: isAct ? 700 : isDim ? 100 : 400 + idx,
+        zIndexOffset: isAct ? 700 : item.isHotel ? 560 : isDim ? 100 : 400 + idx,
         icon: L.divIcon({
           className: 'custom-pin-root',
           html,
@@ -752,7 +751,7 @@ export class TripMapController {
 
     const W = 920;
     const H = this.kind === 'ov' ? 540 : 600;
-    const pad = this.kind === 'ov' ? 74 : 76;
+    const pad = this.kind === 'ov' ? 76 : 76;
 
     const allPts = this.items.map((it) => ({ lat: it.lat, lng: it.lng }));
     if (this.polygon) {
@@ -790,7 +789,6 @@ export class TripMapController {
       </defs>
     `);
 
-    // 背景海面/园区 + 经纬网格
     parts.push(`<rect width="${W}" height="${H}" rx="16" fill="url(#seaGrad-${this.kind})"/>`);
     parts.push(`<rect width="${W}" height="${H}" rx="16" fill="url(#gridPat-${this.kind})"/>`);
 
@@ -805,27 +803,25 @@ export class TripMapController {
       parts.push(`<polygon points="${polyPts}" fill="#67e8f9" fill-opacity="0.45" stroke="#38bdf8" stroke-width="16" stroke-linejoin="round"/>`);
       parts.push(`<polygon points="${polyPts}" fill="url(#landGrad-gs)" stroke="#16a34a" stroke-width="2.6" stroke-linejoin="round"/>`);
 
-      // 一号堤防波堤真实线段（码头北侧海岸 -> ⑨灯塔）
+      // 一号堤防波堤真实线段
       const pPier = project(22.1388, 113.8162);
       const pTower = project(22.139806, 113.812367);
       parts.push(`<line x1="${pPier.x}" y1="${pPier.y}" x2="${pTower.x}" y2="${pTower.y}" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>`);
       parts.push(`<line x1="${pPier.x}" y1="${pPier.y}" x2="${pTower.x}" y2="${pTower.y}" stroke="#e2e8f0" stroke-width="3.2" stroke-linecap="round"/>`);
 
-      // 东侧日出提示与西侧方向口诀角标
       parts.push(`
-        <g transform="translate(${W - 96}, 58)">
-          <rect x="-74" y="-22" width="148" height="44" rx="12" fill="#fffbeb" fill-opacity="0.94" stroke="#f59e0b" stroke-width="1.6"/>
-          <text x="0" y="-3" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">🌅 正东 · 伶仃洋</text>
-          <text x="0" y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">12/13 日出 06:56</text>
+        <g transform="translate(${W - 98}, 58)" pointer-events="none">
+          <rect x="-78" y="-22" width="156" height="44" rx="12" fill="#fffbeb" fill-opacity="0.94" stroke="#f59e0b" stroke-width="1.6"/>
+          <text x="0" y="-3" text-anchor="middle" font-size="11.2" font-weight="800" fill="#b45309">🌅 周一日出 06:56(东)</text>
+          <text x="0" y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">🌇 周日日落 17:43(西)</text>
         </g>
-        <g transform="translate(112, 58)">
-          <rect x="-92" y="-22" width="184" height="44" rx="12" fill="#ffffff" fill-opacity="0.94" stroke="#0ea5e9" stroke-width="1.5"/>
-          <text x="0" y="-3" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">🧭 出码头面向岛内(朝东)</text>
-          <text x="0" y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">往左=北(灯塔) · 往右=南(公园)</text>
+        <g transform="translate(116, 58)" pointer-events="none">
+          <rect x="-96" y="-22" width="192" height="44" rx="12" fill="#ffffff" fill-opacity="0.94" stroke="#0ea5e9" stroke-width="1.5"/>
+          <text x="0" y="-3" text-anchor="middle" font-size="10.8" font-weight="800" fill="#0369a1">🧭 出码头面向岛内(朝东)</text>
+          <text x="0" y="13" text-anchor="middle" font-size="9.8" font-weight="700" fill="#334155">往左=北(里苑/灯塔) · 往右=南(公园)</text>
         </g>
       `);
     } else if (this.kind === 'cl' && this.polygon) {
-      // 柔和园区底色
       parts.push(`<rect x="28" y="28" width="${W - 56}" height="${H - 56}" rx="28" fill="#f8fafc" fill-opacity="0.65" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 6"/>`);
 
       const lakePts = this.polygon
@@ -836,10 +832,9 @@ export class TripMapController {
         .join(' ');
       parts.push(`<polygon points="${lakePts}" fill="#38bdf8" fill-opacity="0.38" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/>`);
       const cLake = project(22.10023, 113.529241);
-      parts.push(`<text x="${cLake.x}" y="${cLake.y - 2}" text-anchor="middle" font-size="15" font-weight="900" fill="#0369a1">🌊 横琴海</text>`);
-      parts.push(`<text x="${cLake.x}" y="${cLake.y + 15}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0284c7">逆时针绕湖·始终在左手</text>`);
+      parts.push(`<text x="${cLake.x}" y="${cLake.y - 2}" text-anchor="middle" font-size="15" font-weight="900" fill="#0369a1" pointer-events="none">🌊 横琴海</text>`);
+      parts.push(`<text x="${cLake.x}" y="${cLake.y + 15}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0284c7" pointer-events="none">逆时针绕湖·始终在左手</text>`);
 
-      // 20:00 烟花视角扇形
       const fwStep = this.items[13];
       if (fwStep) {
         const isFwAct = this.activeIdx === 13;
@@ -854,20 +849,20 @@ export class TripMapController {
       }
 
       parts.push(`
-        <g transform="translate(120, 56)">
-          <rect x="-98" y="-20" width="196" height="40" rx="12" fill="#ffffff" fill-opacity="0.94" stroke="#6366f1" stroke-width="1.5"/>
-          <text x="0" y="-2" text-anchor="middle" font-size="11" font-weight="800" fill="#4338ca">🐋 真实朝向：东进西望</text>
+        <g transform="translate(124, 56)" pointer-events="none">
+          <rect x="-102" y="-20" width="204" height="40" rx="12" fill="#ffffff" fill-opacity="0.94" stroke="#6366f1" stroke-width="1.5"/>
+          <text x="0" y="-2" text-anchor="middle" font-size="11" font-weight="800" fill="#4338ca">🐋 周一 11:50–20:20 淡季线</text>
           <text x="0" y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">正东入园 → 鲸鲨馆在正西</text>
         </g>
       `);
     } else if (this.kind === 'ov') {
-      const seaLabel = project(22.19, 113.68);
-      parts.push(`<text x="${seaLabel.x}" y="${seaLabel.y}" text-anchor="middle" font-size="16" font-weight="800" fill="#0369a1" fill-opacity="0.32" letter-spacing="8">珠江口 · 伶仃洋</text>`);
+      const seaLabel = project(22.19, 113.69);
+      parts.push(`<text x="${seaLabel.x}" y="${seaLabel.y}" text-anchor="middle" font-size="16" font-weight="800" fill="#0369a1" fill-opacity="0.32" letter-spacing="8" pointer-events="none">珠江口 · 伶仃洋</text>`);
       parts.push(`
-        <g transform="translate(124, 52)">
-          <rect x="-102" y="-19" width="204" height="38" rx="12" fill="#ffffff" fill-opacity="0.92" stroke="#0284c7" stroke-width="1.4"/>
-          <text x="0" y="-1" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">🔁 4天顺时针真实比例闭环</text>
-          <text x="0" y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">不走回头路 · 直达横琴省1小时</text>
+        <g transform="translate(132, 52)" pointer-events="none">
+          <rect x="-110" y="-19" width="220" height="38" rx="12" fill="#ffffff" fill-opacity="0.92" stroke="#0284c7" stroke-width="1.4"/>
+          <text x="0" y="-1" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">🔁 4天真实比例大闭环</text>
+          <text x="0" y="13" text-anchor="middle" font-size="9.8" font-weight="700" fill="#475569">香洲港去 · 九洲港回(横琴线停运)</text>
         </g>
       `);
     }
@@ -886,12 +881,14 @@ export class TripMapController {
           .join(' ');
         const muted = this.filter !== 'all' && this.filter !== groupKey;
         parts.push(
-          `<path d="${d}" fill="none" stroke="${color}" stroke-width="${muted ? 2.5 : 4.2}" stroke-opacity="${muted ? 0.18 : 0.88}" ${dashed ? 'stroke-dasharray="9 6"' : ''} stroke-linecap="round" stroke-linejoin="round"/>`,
+          `<path d="${d}" fill="none" stroke="${color}" stroke-width="${muted ? 2.5 : 4}" stroke-opacity="${muted ? 0.18 : 0.85}" ${dashed ? 'stroke-dasharray="9 6"' : ''} stroke-linecap="round" stroke-linejoin="round"/>`,
         );
       };
-      drawPath([1, 3, 4, 5, 1], '#f97316', 'east', true);
-      drawPath([1, 2, 6, 7, 8, 9, 1], '#10b981', 'north', false);
-      drawPath([1, 10, 11], '#f43f5e', 'south', false);
+      drawPath([1, 3, 4, 5], '#f97316', 'east', true);
+      drawPath([2, 11], '#f97316', 'east', true);
+      drawPath([1, 5, 2, 6, 7, 8, 1], '#10b981', 'north', false);
+      drawPath([1, 10], '#10b981', 'north', false);
+      drawPath([1, 9], '#f43f5e', 'south', false);
     } else if (this.kind === 'cl') {
       const ringD = [...this.items, this.items[0]]
         .map((it, i) => {
@@ -917,14 +914,14 @@ export class TripMapController {
           `<path d="${d}" fill="none" stroke="${cfg.color}" stroke-width="${isAct ? 5 : 3.2}" stroke-opacity="${isAct ? 0.96 : 0.68}" ${cur.nextMode === 'ferry' || isAct ? 'stroke-dasharray="9 6"' : ''} class="${isAct ? 'route-path-active' : ''}" stroke-linecap="round"/>`,
         );
 
-        if (i <= 2 || i === 5) {
+        if (i !== 1) {
           const m = arc[Math.floor(arc.length / 2)];
           const mp = project(m[0], m[1]);
-          const w = Math.max(94, cfg.short.length * 8.2);
+          const w = Math.max(92, cfg.short.length * 7.6);
           parts.push(`
             <g transform="translate(${mp.x}, ${mp.y})" pointer-events="none">
               <rect x="${-w / 2}" y="-11" width="${w}" height="22" rx="11" fill="#ffffff" fill-opacity="0.94" stroke="${cfg.color}" stroke-width="1.5"/>
-              <text x="0" y="3.5" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${escapeHtml(cfg.short)}</text>
+              <text x="0" y="3.5" text-anchor="middle" font-size="9.6" font-weight="800" fill="#0f172a">${escapeHtml(cfg.short)}</text>
             </g>
           `);
         }
@@ -940,15 +937,17 @@ export class TripMapController {
         const p2 = project(next.lat, next.lng);
         parts.push(`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#ffffff" stroke-width="7.5" stroke-opacity="0.9" stroke-linecap="round"/>`);
         parts.push(`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#e11d48" stroke-width="4.2" class="route-path-active" stroke-linecap="round"/>`);
+        const pxDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
         const meta = formatLegMeta(cur, next, cur.nextMode);
-        if (meta) {
+        // 像素间距足够时才在 SVG 中点放红标签，避免短距离遮挡旁边点位圆点
+        if (meta && pxDist >= 64) {
           const mx = (p1.x + p2.x) / 2;
           const my = (p1.y + p2.y) / 2;
-          const tw = Math.max(116, meta.text.length * 7.8);
+          const tw = Math.max(114, meta.text.length * 7.6);
           parts.push(`
             <g transform="translate(${mx}, ${my})" pointer-events="none">
               <rect x="${-tw / 2}" y="-12" width="${tw}" height="24" rx="12" fill="#e11d48"/>
-              <text x="0" y="4" text-anchor="middle" font-size="10.2" font-weight="800" fill="#ffffff">${escapeHtml(meta.text)}</text>
+              <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${escapeHtml(meta.text)}</text>
             </g>
           `);
         }
@@ -961,119 +960,132 @@ export class TripMapController {
         const p = project(poi.lat, poi.lng);
         const isWarn = poi.icon === '⚠️';
         const label = `${poi.icon} ${poi.label}`;
-        const tw = Math.max(66, label.length * 7.8);
+        const tw = Math.max(66, label.length * 7.6);
         parts.push(`
-          <g transform="translate(${p.x}, ${p.y})" pointer-events="none" opacity="${isWarn ? '0.98' : '0.86'}">
-            <circle r="4" fill="${isWarn ? '#dc2626' : '#475569'}" stroke="#fff" stroke-width="1.5"/>
-            <rect x="${-tw / 2}" y="7" width="${tw}" height="18" rx="9" fill="${isWarn ? '#fef2f2' : '#ffffff'}" fill-opacity="0.92" stroke="${isWarn ? '#f87171' : '#cbd5e1'}" stroke-width="1.1"/>
-            <text x="0" y="19.5" text-anchor="middle" font-size="9.2" font-weight="700" fill="${isWarn ? '#991b1b' : '#334155'}">${escapeHtml(label)}</text>
+          <g transform="translate(${p.x}, ${p.y})" pointer-events="none" opacity="${isWarn ? '0.98' : '0.84'}">
+            <circle r="3.8" fill="${isWarn ? '#dc2626' : '#475569'}" stroke="#fff" stroke-width="1.4"/>
+            <rect x="${-tw / 2}" y="7" width="${tw}" height="17" rx="8.5" fill="${isWarn ? '#fef2f2' : '#ffffff'}" fill-opacity="0.92" stroke="${isWarn ? '#f87171' : '#cbd5e1'}" stroke-width="1"/>
+            <text x="0" y="18.8" text-anchor="middle" font-size="8.8" font-weight="700" fill="${isWarn ? '#991b1b' : '#334155'}">${escapeHtml(label)}</text>
           </g>
         `);
       }
     }
 
-    // 交互节点（外层固定 translate，内层 hover scale，杜绝 SVG 抖动）
+    // 交互节点圆点（text 均加 pointer-events="none"，避免拦截圆点点击）
+    const labelLayer = [];
     this.items.forEach((item, idx) => {
-      const p = project(item.lat, item.lng);
+      const rawP = project(item.lat, item.lng);
+      // 桂山岛①登岛与⑫离岛为同一座码头（仅距45米），在缩略离线 SVG 上微错开像素方便分别点按（不改真实 GPS）
+      const p =
+        this.kind === 'gs' && item.id === 12
+          ? { x: Number((rawP.x - 10).toFixed(1)), y: Number((rawP.y + 24).toFixed(1)) }
+          : rawP;
       const isAct = idx === this.activeIdx;
       const isDim = this.isStepDimmed(item);
 
       if (this.kind === 'ov') {
-        const showMainLabel = idx <= 2; // D/E/F 靠得极近，主图用紧凑编号，右下角放局部放大图！
+        const isClustered = idx === 1 || idx === 2 || idx === 4; // B/C/E 在香洲-九洲海岸较近，用右下角放大窗展示
         parts.push(`
           <g class="map-node${isAct ? ' is-active' : ''}" data-svg-idx="${idx}" transform="translate(${p.x}, ${p.y})">
             <g class="node-inner">
               ${isAct ? `<circle class="pulse-ring" r="24" fill="none" stroke="${escapeHtml(item.color)}" stroke-width="3.5"/>` : ''}
-              <circle r="${idx <= 2 ? 19 : 13}" fill="#ffffff" stroke="${escapeHtml(item.color)}" stroke-width="3.2"/>
-              <text x="0" y="${idx <= 2 ? 5 : 4}" text-anchor="middle" font-size="${idx <= 2 ? 15 : 11}" font-weight="900" fill="${escapeHtml(item.color)}">${escapeHtml(item.code)}</text>
-              ${
-                showMainLabel
-                  ? `<g transform="translate(0, ${idx === 0 || idx === 1 ? -32 : 31})" pointer-events="none">
-                      <rect x="-70" y="-12" width="140" height="24" rx="8" fill="#0f172a" fill-opacity="0.9"/>
-                      <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${escapeHtml(item.code)}·${escapeHtml(item.name.replace(/（.*?）/g, ''))}</text>
-                    </g>`
-                  : ''
-              }
+              <circle r="${isClustered ? 13 : 19}" fill="#ffffff" stroke="${escapeHtml(item.color)}" stroke-width="3.2"/>
+              <text x="0" y="${isClustered ? 4 : 5}" text-anchor="middle" font-size="${isClustered ? 10.5 : 14.5}" font-weight="900" fill="${escapeHtml(item.color)}" pointer-events="none">${escapeHtml(item.code)}</text>
             </g>
           </g>
         `);
+        if (!isClustered) {
+          const cleanName = item.name.replace(/（.*?）/g, '').replace(/\(.*?\)/g, '').trim();
+          const dx = idx === 5 ? 42 : 0;
+          const dy = idx === 0 ? -32 : 31;
+          const lw = Math.max(122, cleanName.length * 10.8 + 26);
+          labelLayer.push(`
+            <g transform="translate(${p.x + dx}, ${p.y + dy})" pointer-events="none">
+              <rect x="${-lw / 2}" y="-12" width="${lw}" height="24" rx="8" fill="#0f172a" fill-opacity="0.9"/>
+              <text x="0" y="4" text-anchor="middle" font-size="10.2" font-weight="800" fill="#ffffff">${escapeHtml(item.code)}·${escapeHtml(cleanName)}</text>
+            </g>
+          `);
+        }
         return;
       }
 
-      const color = this.kind === 'gs' ? getGsColor(item.group) : item.zoneColor || '#0284c7';
-      const offMap = this.kind === 'gs' ? GS_LABEL_OFFSET : CL_LABEL_OFFSET;
-      const off = offMap[item.id] || { dx: 0, dy: -22, anchor: 'middle' };
-      const label = item.shortName || '';
-      const pillW = Math.max(54, label.length * 10.6 + 12);
-      const pillX = off.anchor === 'start' ? off.dx : off.anchor === 'end' ? off.dx - pillW : off.dx - pillW / 2;
-      const pillY = off.dy - 10;
-
+      const color = this.kind === 'gs' ? getGsColor(item) : item.zoneColor || '#0284c7';
+      const numText = item.isHotel ? '🏡' : String(item.id);
       parts.push(`
         <g class="map-node${isAct ? ' is-active' : ''}${isDim ? ' is-dimmed' : ''}" data-svg-idx="${idx}" transform="translate(${p.x}, ${p.y})">
           <g class="node-inner">
             ${isAct ? '<circle class="pulse-ring" r="21" fill="none" stroke="#e11d48" stroke-width="3.5"/>' : ''}
-            <circle r="${isAct ? 15 : 12.5}" fill="${isAct ? '#e11d48' : escapeHtml(color)}" stroke="#ffffff" stroke-width="2.6"/>
-            <text x="0" y="4" text-anchor="middle" font-size="${isAct ? 12 : 10.8}" font-weight="900" fill="#ffffff">${escapeHtml(item.id)}</text>
-            <g pointer-events="none">
-              <rect x="${pillX}" y="${pillY}" width="${pillW}" height="19" rx="6" fill="${isAct ? '#0f172a' : '#ffffff'}" fill-opacity="0.93" stroke="${isAct ? '#e11d48' : '#cbd5e1'}" stroke-width="1.2"/>
-              <text x="${pillX + pillW / 2}" y="${pillY + 13}" text-anchor="middle" font-size="9.6" font-weight="800" fill="${isAct ? '#ffffff' : '#0f172a'}">${escapeHtml(label)}</text>
-            </g>
+            <circle r="${isAct ? 15 : item.isHotel ? 14 : 12}" fill="${isAct ? '#e11d48' : escapeHtml(color)}" stroke="#ffffff" stroke-width="2.5"/>
+            <text x="0" y="${item.isHotel ? 4.5 : 4}" text-anchor="middle" font-size="${isAct ? 11.8 : 10.6}" font-weight="900" fill="#ffffff" pointer-events="none">${escapeHtml(numText)}</text>
           </g>
+        </g>
+      `);
+
+      const offMap = this.kind === 'gs' ? GS_LABEL_OFFSET : CL_LABEL_OFFSET;
+      const off = offMap[item.id] || { dx: 0, dy: -22, anchor: 'middle' };
+      const label = item.shortName || '';
+      const pillW = Math.max(54, label.length * 10.2 + 12);
+      const pillX = off.anchor === 'start' ? p.x + off.dx : off.anchor === 'end' ? p.x + off.dx - pillW : p.x + off.dx - pillW / 2;
+      const pillY = p.y + off.dy - 10;
+      labelLayer.push(`
+        <g pointer-events="none" opacity="${isDim ? '0.26' : '1'}">
+          <rect x="${pillX}" y="${pillY}" width="${pillW}" height="18.5" rx="6" fill="${isAct ? '#0f172a' : item.isHotel ? '#fffbeb' : '#ffffff'}" fill-opacity="0.94" stroke="${isAct ? '#e11d48' : item.isHotel ? '#f59e0b' : '#cbd5e1'}" stroke-width="1.2"/>
+          <text x="${pillX + pillW / 2}" y="${pillY + 12.6}" text-anchor="middle" font-size="9.3" font-weight="800" fill="${isAct ? '#ffffff' : item.isHotel ? '#92400e' : '#0f172a'}">${escapeHtml(label)}</text>
         </g>
       `);
     });
 
-    // 总览图右下角：横琴片区局部放大窗（解决 D/E/F 在全市尺度下太近的重叠问题）
+    parts.push(...labelLayer);
+
+    // 总览图右下角：香洲·九洲码头片区局部放大窗（B · C · E）
     if (this.kind === 'ov' && this.items.length >= 6) {
-      const boxX = W - 266;
-      const boxY = H - 178;
-      const boxW = 244;
-      const boxH = 156;
-      const subItems = this.items.slice(3, 6); // D, E, F
+      const boxX = W - 268;
+      const boxY = H - 172;
+      const boxW = 246;
+      const boxH = 150;
+      const subIndices = [2, 1, 4]; // C(香洲港北), B(日月贝中), E(九洲港南)
+      const subItems = subIndices.map((i) => ({ item: this.items[i], realIdx: i }));
       const subProj = createGeoProjector(
-        subItems.map((it) => ({ lat: it.lat, lng: it.lng })),
+        subItems.map(({ item }) => ({ lat: item.lat, lng: item.lng })),
         boxW,
-        boxH - 26,
-        36,
+        boxH - 28,
+        34,
       );
-      const pAnchor = project(22.1157, 113.542);
-      parts.push(`<line x1="${pAnchor.x}" y1="${pAnchor.y}" x2="${boxX}" y2="${boxY + 46}" stroke="#475569" stroke-width="1.3" stroke-dasharray="4 4"/>`);
       parts.push(`<g transform="translate(${boxX}, ${boxY})">`);
       parts.push(`<rect width="${boxW}" height="${boxH}" rx="14" fill="#ffffff" fill-opacity="0.95" stroke="#94a3b8" stroke-width="1.6"/>`);
-      parts.push(`<text x="12" y="20" font-size="10.5" font-weight="800" fill="#0f172a">🔍 横琴片区放大（D · E · F）</text>`);
-      parts.push(`<line x1="0" y1="27" x2="${boxW}" y2="27" stroke="#e2e8f0" stroke-width="1"/>`);
+      parts.push(`<text x="12" y="19" font-size="10.2" font-weight="800" fill="#0f172a">🔍 香洲·九洲岸线放大（B·C·E）</text>`);
+      parts.push(`<line x1="0" y1="26" x2="${boxW}" y2="26" stroke="#e2e8f0" stroke-width="1"/>`);
 
-      const dP = subProj.project(subItems[0].lat, subItems[0].lng);
-      const eP = subProj.project(subItems[1].lat, subItems[1].lng);
-      const fP = subProj.project(subItems[2].lat, subItems[2].lng);
-      parts.push(`<path d="M${dP.x} ${dP.y + 24} L${eP.x} ${eP.y + 24} L${fP.x} ${fP.y + 24}" fill="none" stroke="#10b981" stroke-width="2.8" stroke-dasharray="5 4"/>`);
+      const pC = subProj.project(this.items[2].lat, this.items[2].lng);
+      const pB = subProj.project(this.items[1].lat, this.items[1].lng);
+      const pE = subProj.project(this.items[4].lat, this.items[4].lng);
+      parts.push(`<path d="M${pC.x - 62} ${pC.y + 24} L${pB.x - 62} ${pB.y + 24} L${pE.x - 62} ${pE.y + 24}" fill="none" stroke="#0ea5e9" stroke-width="2.4" stroke-dasharray="5 4"/>`);
 
-      const subNames = ['D 横琴码头', 'E 横琴镇酒店', 'F 长隆/长隆站'];
-      const subOff = [
-        { dx: -14, dy: 4, anchor: 'end' },
-        { dx: 15, dy: 4, anchor: 'start' },
-        { dx: 15, dy: 4, anchor: 'start' },
-      ];
-      subItems.forEach((it, sIdx) => {
-        const realIdx = sIdx + 3;
+      const names = {
+        2: 'C 香洲港(周日09:00去)',
+        1: 'B 扬名/日月贝(周六暂定)',
+        4: 'E 九洲港(周一11:05回)',
+      };
+      subItems.forEach(({ item, realIdx }) => {
         const isAct = this.activeIdx === realIdx;
-        const sp = subProj.project(it.lat, it.lng);
-        const so = subOff[sIdx];
+        const sp = subProj.project(item.lat, item.lng);
+        const cx = sp.x - 62;
+        const cy = sp.y + 24;
         parts.push(`
-          <g class="map-node${isAct ? ' is-active' : ''}" data-svg-idx="${realIdx}" transform="translate(${sp.x}, ${sp.y + 24})">
+          <g class="map-node${isAct ? ' is-active' : ''}" data-svg-idx="${realIdx}" transform="translate(${cx}, ${cy})">
             <g class="node-inner">
-              <circle r="${isAct ? 13 : 11}" fill="${escapeHtml(it.color)}" stroke="#ffffff" stroke-width="2.2"/>
-              <text x="0" y="3.8" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff">${escapeHtml(it.code)}</text>
-              <text x="${so.dx}" y="${so.dy}" text-anchor="${so.anchor}" font-size="9.8" font-weight="800" fill="#0f172a">${escapeHtml(subNames[sIdx])}</text>
+              <circle r="${isAct ? 12.5 : 10.5}" fill="${escapeHtml(item.color)}" stroke="#ffffff" stroke-width="2.2"/>
+              <text x="0" y="3.6" text-anchor="middle" font-size="9.6" font-weight="900" fill="#ffffff" pointer-events="none">${escapeHtml(item.code)}</text>
             </g>
           </g>
+          <text x="${cx + 16}" y="${cy + 3.6}" text-anchor="start" font-size="9.4" font-weight="800" fill="#0f172a" pointer-events="none">${escapeHtml(names[realIdx])}</text>
         `);
       });
-      parts.push(`</g>`);
+      parts.push('</g>');
     }
 
-    // 指北针（右上角或右下角避让）
-    const compX = this.kind === 'gs' ? W - 44 : W - 44;
+    // 指北针
+    const compX = W - 44;
     const compY = this.kind === 'gs' ? H - 46 : 52;
     parts.push(`
       <g transform="translate(${compX}, ${compY})" pointer-events="none">
@@ -1084,9 +1096,9 @@ export class TripMapController {
       </g>
     `);
 
-    // 真实计算比例尺（左下角）
+    // 真实计算比例尺
     parts.push(`
-      <g transform="translate(26, ${H - 32})" pointer-events="none">
+      <g transform="translate(26, ${H - 28})" pointer-events="none">
         <rect x="-8" y="-14" width="${scalePx + 66}" height="28" rx="8" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="1.1"/>
         <path d="M0 4 L0 8 L${scalePx} 8 L${scalePx} 4" fill="none" stroke="#0f172a" stroke-width="2.2"/>
         <text x="${scalePx / 2}" y="1" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">${escapeHtml(formatScaleLabel(scaleMeters))}</text>
