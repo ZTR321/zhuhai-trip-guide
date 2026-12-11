@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
   <meta name="description" content="珠海·桂山岛·长隆 4天3晚真实地图超详保姆级攻略（v3.1 定稿版）：周六环宇城全季+20:15《泥面人》送她回家、周日09:00新海滨登岛住里苑中桂岛守17:43灯塔日落、周一06:56日出→10:20九洲港→长隆海洋王国与20:00烟花无人机秀。" />
   <meta name="theme-color" content="#0ea5e9" />
-  <title>珠海 · 桂山岛 · 长隆 4天3晚真实地图攻略（v3.1 定稿版）</title>
+  <title>珠海 · 桂山岛 · 长隆 4天3晚真实地图攻略（v3.2 自用终版）</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="./styles.css" />
@@ -23,7 +23,7 @@
           <span class="pill pill-sky">⛴️ 香洲港去 · 九洲港回</span>
         </div>
         <p class="hero-sub">
-          📅 2026年12月12日(周六) — 12月15日(周二) ｜ ✈️ 上海往返（15:30 落地不赶船） ｜ 🎆 周一 20:00 长隆烟花+无人机秀
+          📅 2026年12月12日(周六) — 12月15日(周二) ｜ ✈️ 东航 MU5387（12:30 浦东T1 → 15:30 珠海 · 55A靠窗） ｜ 🎆 周一 20:00 长隆烟花+无人机秀
         </p>
         <div class="weather-strip" aria-label="关键日天文与天气速览">
           <span><strong>周六 12/12</strong> 全季放箱 · 环宇城 <strong>20:15《泥面人》</strong> · 22:05 送她回家</span>
@@ -64,7 +64,7 @@
       <button type="button" class="tab-btn" data-tab="guishan">🏝️ 桂山岛 12步详图</button>
       <button type="button" class="tab-btn" data-tab="chimelong">🐋 长隆 14步详图</button>
       <button type="button" class="tab-btn" data-tab="overview">🗺️ 4天总览闭环图</button>
-      <button type="button" class="tab-btn" data-tab="checklist">✅ 行前清单 <span class="badge-count" id="checkBadge">0/16</span></button>
+      <button type="button" class="tab-btn" data-tab="checklist">✅ 行前清单 <span class="badge-count" id="checkBadge">0/18</span></button>
     </nav>
 
     <!-- ========================================================= -->
@@ -114,6 +114,27 @@
             <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="1">🗺️ 在总览图看位置</button>
           </div>
           <div class="hotel-grid hotel-grid-3" id="sat-hotel-grid"></div>
+
+          <!-- Flower Buying Cheat Sheet (for Sunday surprise) -->
+          <details class="flower-cheat-sheet">
+            <summary>
+              <span>💐 <strong>周日惊喜小束花速查卡</strong>（周六晚提前买好放全季！点开看附近花店 + 进店照读话术 + 过夜保鲜）</span>
+              <span class="summary-arrow">展开 <i class="chev">▾</i></span>
+            </summary>
+            <div class="flower-body">
+              <div class="flower-script">
+                <strong>🗣️ 进店直接照念（120–150 元，绝不包土）：</strong>
+                <p>“老板，帮我现包一束 120–150 元的小手捧花，明天带去海岛拍照，不要太大。要<strong>韩系温柔浅色系 + 无浓香耐造花</strong>（奶白/浅粉/香槟玫瑰、多头泡泡玫瑰、洋桔梗、小雏菊 + 尤加利叶）。包装用<strong>哑光米白/浅灰/浅牛皮纸</strong>素一点，底部多包<strong>湿透的蓄水棉</strong>，配<strong>透明手提礼袋 + 空白小卡片</strong>！”</p>
+              </div>
+              <div class="flower-rules">
+                <span>🚫 <strong>拉黑花材：</strong>百合/栀子等浓香花（密闭船舱易加重晕船！）、绣球（离水秒蔫）</span>
+                <span>🚫 <strong>拉黑包装：</strong>染色满天星、勿忘我、亮面闪粉纸、大金字丝带、小皇冠</span>
+                <span>🌙 <strong>全季过夜保鲜：</strong>暖气别开高直吹；解开袋口放洗手台/窗边阴凉处，保持底部蓄水棉湿润即可</span>
+                <span>💬 <strong>周日 07:45 递花开场白：</strong>“想着今天去海岛拍照，总得有束小花配你，刚好也没选味道太冲的，不怕你坐船晕～”</span>
+              </div>
+              <div class="flower-shop-list" id="sat-flower-shops"></div>
+            </div>
+          </details>
         </article>
 
         <!-- DAY 2: SUNDAY GUISHAN ISLAND (CONFIRMED RIYUAN) -->
@@ -139,7 +160,7 @@
                 <button type="button" class="jump-link" data-jump-tab="overview" data-jump-idx="2">🗺️ 看香洲港</button>
               </div>
               <p>07:20 起床洗漱退房，顺手给两人买份<strong>清淡热早餐</strong>（包子、吐司、热粥，<strong>别吃太撑、少喝牛奶豆浆和油腻食物</strong>）。<strong>07:45</strong> 叫网约车<strong>添加途经点</strong>顺路去她家接她（约 4 km），再一起约 <strong>20–25 分钟</strong>直奔香洲港客运站，<strong>08:30 前</strong>刷身份证完成安检检票（通常提前 10–15 分钟停检）。</p>
-              <div class="tl-note">💊 <strong>贴心动作 #1：08:20 左右</strong>（去香洲港车上、开船前 40 分钟）提前递一颗低嗜睡防晕船咀嚼片给她！刚经历停航复航，海面可能稍有余浪。</div>
+              <div class="tl-note">💐 <strong>惊喜时刻 #2（07:45 上车递花）：</strong>递出周六养好的小束花 + 热早餐：“想着今天去海岛拍照，总得有束小花配你，刚好也没选味道太冲的，不怕你坐船晕～”<br />💊 <strong>贴心动作 #1（08:20 车上）：</strong>开船前 40 分钟提前递一颗低嗜睡防晕船咀嚼片给她！刚经历停航复航，海面可能稍有余浪。</div>
             </div>
           </div>
 
@@ -161,7 +182,7 @@
                 <h4>🛺 免费接驳车上里苑·中桂岛（爱民路 16 号）存行李</h4>
                 <button type="button" class="jump-link" data-jump-tab="guishan" data-jump-idx="1">🗺️ 看里苑位置</button>
               </div>
-              <p>下船直接在码头接驳区坐酒店免费观光车/专车上山（约 3 分钟），把登机箱<strong>免费寄存在前台</strong>，只背随身小包轻装玩东线！如果前一晚退房早，可顺口礼貌问一句能否提前拿房或先登记好身份证。</p>
+              <p>下船直接在码头接驳区坐酒店免费观光车/专车上山（约 3 分钟），把登机箱<strong>和小束花一起免费寄存在前台阴凉处</strong>（请管家顺手照看），上午坐东线观光车风大不抱花、轻装上阵！下午 13:30 办入住拍照 &amp; 逛爱民路、灯塔日落时再抱出来疯狂出片～</p>
             </div>
           </div>
 
@@ -760,12 +781,12 @@
     <section class="panel" id="panel-checklist">
       <div class="progress-wrap">
         <div class="progress-copy">
-          <strong>🎒 出发前核对进度（v3.1 定稿版）</strong>
+          <strong>🎒 出发前核对进度（v3.2 自用终版）</strong>
           <span>勾选状态自动保存在本地浏览器</span>
         </div>
         <div class="bar-bg"><div class="bar-fill" id="checkBar"></div></div>
         <div class="progress-meta">
-          <strong id="checkPct">0/16 (0%)</strong>
+          <strong id="checkPct">0/18 (0%)</strong>
           <button type="button" class="btn btn-soft btn-xs" id="btnResetChecklist">重置勾选</button>
         </div>
       </div>
@@ -774,7 +795,7 @@
     </section>
 
     <footer class="site-footer">
-      v3.1 定稿版（2026-12-11 更新） · 核心地标基于 OpenStreetMap WGS-84 并自动执行高德 GCJ-02 纠偏 · 船班/演出时间以出行当日「香洲港」「长隆旅游」小程序为准 · 祝你们初次见面甜甜蜜蜜 💙
+      v3.2 自用终版（2026-12-11 更新） · 核心地标基于 OpenStreetMap WGS-84 并自动执行高德 GCJ-02 纠偏 · 船班/演出时间以出行当日「香洲港」「长隆旅游」小程序为准 · 祝你人生第一飞顺利，见她甜甜蜜蜜 ✈️💐💙
     </footer>
   </div>
 

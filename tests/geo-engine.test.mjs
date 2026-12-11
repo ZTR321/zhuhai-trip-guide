@@ -27,6 +27,7 @@ import {
   OV_HUBS,
   SAT_PLANS,
   SAT_BOOKED_CARDS,
+  SAT_FLOWER_SHOPS,
   CHECKLIST_DATA,
 } from '../src/data/trip-data.js';
 
@@ -121,26 +122,39 @@ test('buildViewConeLatLngs 生成 18 顶点朝西烟花视角扇形', () => {
   assert.ok(cone[9][1] < fw.lng, '烟花视角应朝西指向鲸鲨馆');
 });
 
-test('computeChecklistStats 正确统计 16 项清单与边界输入', () => {
-  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, null), { total: 16, done: 0, pct: 0 });
+test('computeChecklistStats 正确统计 18 项清单与边界输入', () => {
+  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, null), { total: 18, done: 0, pct: 0 });
   assert.deepEqual(
-    computeChecklistStats(CHECKLIST_DATA, { v4_f1: true, v4_f2: true, v4_h1: true, v4_h2: true, unknown: true }),
-    { total: 16, done: 4, pct: 25 },
+    computeChecklistStats(CHECKLIST_DATA, { v4_f1: true, v4_f2: true, v4_h1: true, unknown: true }),
+    { total: 18, done: 3, pct: 17 },
   );
   const all = {};
   for (const g of CHECKLIST_DATA) {
     for (const it of g.items) all[it.id] = true;
   }
-  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, all), { total: 16, done: 16, pct: 100 });
+  assert.deepEqual(computeChecklistStats(CHECKLIST_DATA, all), { total: 18, done: 18, pct: 100 });
 });
 
-test('v3.1 真实地理方位与核心行程不变量（含环宇城全季、里苑与九洲港）', () => {
+test('v3.2 真实地理方位、实体花店与零 PII 公开仓库护栏', () => {
   assert.equal(GS_STEPS.length, 12);
   assert.equal(CL_STEPS.length, 14);
   assert.equal(OV_HUBS.length, 6);
   assert.equal(SAT_BOOKED_CARDS.length, 3);
+  assert.equal(SAT_FLOWER_SHOPS.length, 5);
   assert.deepEqual(Object.keys(SAT_PLANS), ['mall', 'beishan']);
   assert.ok(CL_SHOW_TABLE.length >= 6);
+  assert.match(SAT_BOOKED_CARDS[0].addr, /金鸡路\s*1\s*号/);
+
+  // 公开仓库零敏感隐私泄漏检查（通用模式：身份证号、手机号、邮箱、电子客票号）
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const dataSrc = fs.readFileSync(path.join(__dirname, '../src/data/trip-data.js'), 'utf8');
+  for (const content of [html, dataSrc]) {
+    assert.ok(!/\d{17}[\dXx]/.test(content), '检测到疑似身份证号');
+    assert.ok(!/1[3-9]\d{9}/.test(content), '检测到疑似手机号');
+    assert.ok(!/1[3-9]\d\*{4}\d{4}/.test(content), '检测到疑似脱敏手机号');
+    assert.ok(!/[\w.-]+@[\w.-]+\.\w+/.test(content), '检测到疑似邮箱');
+    assert.ok(!/\b\d{13}\b/.test(content), '检测到疑似电子客票号');
+  }
 
   // 机场到环宇城比到香洲港更近
   const airToMall = haversineMeters(OV_HUBS[0].lat, OV_HUBS[0].lng, OV_HUBS[1].lat, OV_HUBS[1].lng);

@@ -16,6 +16,7 @@ import {
   OV_HUBS,
   SAT_PLANS,
   SAT_BOOKED_CARDS,
+  SAT_FLOWER_SHOPS,
   CHECKLIST_DATA,
 } from './data/trip-data.js';
 import { TripMapController, BASE_MODE_META } from './map-renderer.js';
@@ -251,6 +252,33 @@ function renderSatHotels() {
     actions.append(nav, copyBtn);
     card.append(top, name, addr, note, actions);
     grid.appendChild(card);
+  });
+}
+
+function renderFlowerShops() {
+  const wrap = document.getElementById('sat-flower-shops');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  SAT_FLOWER_SHOPS.forEach((shop) => {
+    const row = document.createElement('div');
+    row.className = 'flower-shop-row';
+
+    const info = document.createElement('div');
+    const strong = document.createElement('strong');
+    strong.textContent = shop.name;
+    const span = document.createElement('span');
+    span.textContent = ` · ${shop.addr}`;
+    info.append(strong, span);
+
+    const nav = document.createElement('a');
+    nav.className = 'jump-link';
+    nav.href = buildAmapSearchUrl(`${shop.name} 珠海前山`, '珠海');
+    nav.target = '_blank';
+    nav.rel = 'noopener noreferrer';
+    nav.textContent = '🧭 高德';
+
+    row.append(info, nav);
+    wrap.appendChild(row);
   });
 }
 
@@ -713,6 +741,7 @@ document.getElementById('btnResetChecklist')?.addEventListener('click', () => {
 // ============================================================
 renderSatPlan('mall');
 renderSatHotels();
+renderFlowerShops();
 renderShowTable();
 renderStepStrip('gs');
 renderGuideCard('gs');
